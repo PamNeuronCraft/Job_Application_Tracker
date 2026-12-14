@@ -1,11 +1,12 @@
 package com.pamneuroncraft.jobapplicationtracker.domain.model
 
-import kotlinx.serialization.Serializable
 import com.pamneuroncraft.jobapplicationtracker.shared.*
+import kotlinx.serialization.Serializable
 
 @Serializable
 enum class CompensationType {
-    HOURLY, ANNUAL;
+    HOURLY,
+    ANNUAL;
 
     val labelRes get() = when (this) {
         HOURLY -> Res.string.compensation_hourly

@@ -21,13 +21,13 @@ class CommonAppConfig(
     override val isFirebaseTestLab: Boolean = false,
     override val appVersion: String = "1.0.0"
 ) : AppConfig {
-    override val featureAiImport: Boolean 
+    override val featureAiImport: Boolean
         get() = AppBuildKonfig.FEATURE_AI_IMPORT && (isDebug || localSettings.isPremium)
-    
-    override val featureGoogleDriveBackup: Boolean 
+
+    override val featureGoogleDriveBackup: Boolean
         get() = AppBuildKonfig.FEATURE_GOOGLE_DRIVE_BACKUP && (isDebug || localSettings.isPremium)
-    
-    override val featureSummary: Boolean 
+
+    override val featureSummary: Boolean
         get() = AppBuildKonfig.FEATURE_SUMMARY && (isDebug || localSettings.isPremium)
 
     override val featureBiometrics: Boolean

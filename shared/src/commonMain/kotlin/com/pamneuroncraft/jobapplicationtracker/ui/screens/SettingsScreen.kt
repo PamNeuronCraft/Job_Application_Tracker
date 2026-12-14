@@ -1,6 +1,5 @@
 package com.pamneuroncraft.jobapplicationtracker.ui.screens
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -27,11 +26,10 @@ import com.pamneuroncraft.jobapplicationtracker.util.BiometricResult
 import com.pamneuroncraft.jobapplicationtracker.util.createBiometricManager
 import com.pamneuroncraft.jobapplicationtracker.util.isAndroid
 import com.pamneuroncraft.jobapplicationtracker.util.rememberInAppReviewManager
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
-import org.jetbrains.compose.resources.stringResource
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun SettingsScreen(
     onBack: () -> Unit,
@@ -50,9 +48,9 @@ fun SettingsScreen(
     val biometricManager = createBiometricManager()
     val uriHandler = LocalUriHandler.current
     val reviewManager = rememberInAppReviewManager()
-    
+
     val platformContext = rememberPlatformContext()
-    
+
     var showThemeMenu by remember { mutableStateOf(false) }
     var showCurrencyMenu by remember { mutableStateOf(false) }
     var showPaidFeatureDialog by remember { mutableStateOf(false) }
@@ -96,20 +94,6 @@ fun SettingsScreen(
         ) {
             // Biometrics
             ListItem(
-                headlineContent = {
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        Text(
-                            text = "Enable Biometrics",
-                            modifier = Modifier.align(Alignment.CenterVertically)
-                        )
-                        if (!isPremium) {
-                            PremiumBadge(modifier = Modifier.align(Alignment.CenterVertically))
-                        }
-                    }
-                },
                 supportingContent = { Text(stringResource(Res.string.settings_biometrics_desc)) },
                 leadingContent = { Icon(Icons.Default.Fingerprint, contentDescription = null) },
                 trailingContent = {
@@ -125,7 +109,8 @@ fun SettingsScreen(
                                     }
                                 } else {
                                     paidFeatureDialogTitle = "Biometric Lock"
-                                    paidFeatureDialogMessage = "Biometric lock is a premium feature. Upgrade now to secure your job applications with fingerprint or face recognition."
+                                    paidFeatureDialogMessage =
+                                        "Biometric lock is a premium feature. Upgrade now to secure your job applications with fingerprint or face recognition."
                                     showPaidFeatureDialog = true
                                 }
                             } else {
@@ -134,24 +119,23 @@ fun SettingsScreen(
                         }
                     )
                 }
-            )
+            ) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Text(
+                        text = "Enable Biometrics",
+                        modifier = Modifier.align(Alignment.CenterVertically)
+                    )
+                    if (!isPremium) {
+                        PremiumBadge(modifier = Modifier.align(Alignment.CenterVertically))
+                    }
+                }
+            }
 
             // Email Status Sync
             ListItem(
-                headlineContent = {
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        Text(
-                            text = "Email Status Sync (Gmail)",
-                            modifier = Modifier.align(Alignment.CenterVertically)
-                        )
-                        if (!isPremium) {
-                            PremiumBadge(modifier = Modifier.align(Alignment.CenterVertically))
-                        }
-                    }
-                },
                 supportingContent = { Text(stringResource(Res.string.settings_email_sync_desc)) },
                 leadingContent = { Icon(Icons.Default.Email, contentDescription = null) },
                 trailingContent = {
@@ -163,7 +147,8 @@ fun SettingsScreen(
                                     viewModel.onEmailSyncEnabledChange(true, platformContext)
                                 } else {
                                     paidFeatureDialogTitle = "Email Status Sync"
-                                    paidFeatureDialogMessage = "Automatically tracking job status from your emails is a premium feature. Upgrade now to save time!"
+                                    paidFeatureDialogMessage =
+                                        "Automatically tracking job status from your emails is a premium feature. Upgrade now to save time!"
                                     showPaidFeatureDialog = true
                                 }
                             } else {
@@ -172,22 +157,35 @@ fun SettingsScreen(
                         }
                     )
                 }
-            )
+            ) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Text(
+                        text = "Email Status Sync (Gmail)",
+                        modifier = Modifier.align(Alignment.CenterVertically)
+                    )
+                    if (!isPremium) {
+                        PremiumBadge(modifier = Modifier.align(Alignment.CenterVertically))
+                    }
+                }
+            }
 
             // Cloud Backup
             ListItem(
-                headlineContent = {
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        Text(
-                            text = "Backup and Sync",
-                            modifier = Modifier.align(Alignment.CenterVertically)
-                        )
-                        if (!isPremium) {
-                            PremiumBadge(modifier = Modifier.align(Alignment.CenterVertically))
+                onClick = {
+                    if (appConfig.featureGoogleDriveBackup) {
+                        if (backupViewModel.isUserSignedIn) {
+                            backupViewModel.backupToCloud()
+                        } else {
+                            onProfileClick()
                         }
+                    } else {
+                        paidFeatureDialogTitle = "Cloud Backup"
+                        paidFeatureDialogMessage =
+                            "Cloud backup and sync is only available for paid users. Upgrade now to keep your data safe and synced across devices."
+                        showPaidFeatureDialog = true
                     }
                 },
                 supportingContent = { Text(stringResource(Res.string.settings_backup_desc)) },
@@ -198,25 +196,25 @@ fun SettingsScreen(
                         style = MaterialTheme.typography.bodyMedium,
                         color = if (isPremium) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
                     )
-                },
-                modifier = Modifier.clickable {
-                    if (appConfig.featureGoogleDriveBackup) {
-                        if (backupViewModel.isUserSignedIn) {
-                            backupViewModel.backupToCloud()
-                        } else {
-                            onProfileClick()
-                        }
-                    } else {
-                        paidFeatureDialogTitle = "Cloud Backup"
-                        paidFeatureDialogMessage = "Cloud backup and sync is only available for paid users. Upgrade now to keep your data safe and synced across devices."
-                        showPaidFeatureDialog = true
+                }
+            ) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Text(
+                        text = "Backup and Sync",
+                        modifier = Modifier.align(Alignment.CenterVertically)
+                    )
+                    if (!isPremium) {
+                        PremiumBadge(modifier = Modifier.align(Alignment.CenterVertically))
                     }
                 }
-            )
+            }
 
             // Subscription
             ListItem(
-                headlineContent = { Text("Subscription") },
+                onClick = { onSubscriptionClick() },
                 supportingContent = { Text(stringResource(Res.string.settings_subscription_desc)) },
                 leadingContent = { Icon(Icons.Default.Star, contentDescription = null) },
                 trailingContent = {
@@ -225,42 +223,42 @@ fun SettingsScreen(
                         style = MaterialTheme.typography.bodyMedium,
                         color = if (isPremium) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
                     )
-                },
-                modifier = Modifier.clickable { onSubscriptionClick() }
-            )
+                }
+            ) {
+                Text("Subscription")
+            }
 
             // Export Data
             ListItem(
-                headlineContent = {
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        Text(
-                            text = "Export Data (CSV)",
-                            modifier = Modifier.align(Alignment.CenterVertically)
-                        )
-                        if (!isPremium) {
-                            PremiumBadge(modifier = Modifier.align(Alignment.CenterVertically))
-                        }
-                    }
-                },
-                supportingContent = { Text(stringResource(Res.string.settings_export_desc)) },
-                leadingContent = { Icon(Icons.Default.Share, contentDescription = null) },
-                modifier = Modifier.clickable {
+                onClick = {
                     if (appConfig.featureExport) {
                         viewModel.exportData()
                     } else {
                         paidFeatureDialogTitle = "Export Data"
-                        paidFeatureDialogMessage = "Exporting your job applications to a CSV file is a premium feature. Upgrade now to back up your data locally."
+                        paidFeatureDialogMessage =
+                            "Exporting your job applications to a CSV file is a premium feature. Upgrade now to back up your data locally."
                         showPaidFeatureDialog = true
                     }
+                },
+                supportingContent = { Text(stringResource(Res.string.settings_export_desc)) },
+                leadingContent = { Icon(Icons.Default.Share, contentDescription = null) }
+            ) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Text(
+                        text = "Export Data (CSV)",
+                        modifier = Modifier.align(Alignment.CenterVertically)
+                    )
+                    if (!isPremium) {
+                        PremiumBadge(modifier = Modifier.align(Alignment.CenterVertically))
+                    }
                 }
-            )
+            }
 
             // Theme
             ListItem(
-                headlineContent = { Text("Theme") },
                 supportingContent = { Text(stringResource(Res.string.settings_theme_desc)) },
                 leadingContent = { Icon(Icons.Default.Palette, contentDescription = null) },
                 trailingContent = {
@@ -285,11 +283,12 @@ fun SettingsScreen(
                         }
                     }
                 }
-            )
+            ) {
+                Text("Theme")
+            }
 
             // Preferred Currency
             ListItem(
-                headlineContent = { Text("Currency") },
                 supportingContent = { Text(stringResource(Res.string.settings_currency_desc)) },
                 leadingContent = { Icon(Icons.Default.Payments, contentDescription = null) },
                 trailingContent = {
@@ -314,12 +313,13 @@ fun SettingsScreen(
                         }
                     }
                 }
-            )
+            ) {
+                Text("Currency")
+            }
 
             // Dynamic Color (Material You)
             if (isAndroid) {
                 ListItem(
-                    headlineContent = { Text("Dynamic Colors") },
                     supportingContent = { Text(stringResource(Res.string.settings_dynamic_color_desc)) },
                     leadingContent = { Icon(Icons.Default.ColorLens, contentDescription = null) },
                     trailingContent = {
@@ -328,7 +328,9 @@ fun SettingsScreen(
                             onCheckedChange = { viewModel.onUseDynamicColorChange(it) }
                         )
                     }
-                )
+                ) {
+                    Text("Dynamic Colors")
+                }
             }
 
             HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
@@ -342,52 +344,56 @@ fun SettingsScreen(
             )
 
             ListItem(
-                headlineContent = { Text(stringResource(Res.string.settings_version, appConfig.appVersion)) },
                 leadingContent = { Icon(Icons.Default.Info, contentDescription = null) }
-            )
+            ) {
+                Text(stringResource(Res.string.settings_version, appConfig.appVersion))
+            }
 
             // Rate App
             ListItem(
-                headlineContent = { Text(stringResource(Res.string.settings_rate_app)) },
+                onClick = { reviewManager.requestReview() },
                 supportingContent = { Text(stringResource(Res.string.settings_rate_app_desc)) },
-                leadingContent = { Icon(Icons.Default.Star, contentDescription = null) },
-                modifier = Modifier.clickable {
-                    reviewManager.requestReview()
-                }
-            )
+                leadingContent = { Icon(Icons.Default.Star, contentDescription = null) }
+            ) {
+                Text(stringResource(Res.string.settings_rate_app))
+            }
 
             // Privacy Policy
             ListItem(
-                headlineContent = { Text(stringResource(Res.string.privacy_policy)) },
-                leadingContent = { Icon(Icons.Default.Security, contentDescription = null) },
-                modifier = Modifier.clickable {
+                onClick = {
                     uriHandler.openUri("https://sites.google.com/view/jobapplicationtracker-privacy/home")
-                }
-            )
+                },
+                leadingContent = { Icon(Icons.Default.Security, contentDescription = null) }
+            ) {
+                Text(stringResource(Res.string.privacy_policy))
+            }
 
             // Terms and Conditions
             ListItem(
-                headlineContent = { Text(stringResource(Res.string.terms_and_conditions)) },
-                leadingContent = { Icon(Icons.Default.Description, contentDescription = null) },
-                modifier = Modifier.clickable {
+                onClick = {
                     uriHandler.openUri("https://sites.google.com/view/job-application-tracker-terms/home")
-                }
-            )
+                },
+                leadingContent = { Icon(Icons.Default.Description, contentDescription = null) }
+            ) {
+                Text(stringResource(Res.string.terms_and_conditions))
+            }
 
             ListItem(
-                headlineContent = { Text(stringResource(Res.string.settings_contact_support)) },
-                supportingContent = { Text(stringResource(Res.string.settings_contact_support_desc)) },
-                leadingContent = { Icon(Icons.Default.QuestionAnswer, contentDescription = null) },
-                modifier = Modifier.clickable {
+                onClick = {
                     val subject = "Support Request: Job Application Tracker (${appConfig.appVersion})"
-                    val body = "\n\n--- Device Info ---\nPlatform: ${if (isAndroid) "Android" else "iOS"}\nVersion: ${appConfig.appVersion}"
-                    
+                    val platform = if (isAndroid) "Android" else "iOS"
+                    val body = "\n\n--- Device Info ---\nPlatform: $platform\nVersion: ${appConfig.appVersion}"
+
                     val encodedSubject = subject.replace(" ", "%20")
                     val encodedBody = body.replace(" ", "%20").replace("\n", "%0A")
-                    
+
                     uriHandler.openUri("mailto:pamneuroncraft@gmail.com?subject=$encodedSubject&body=$encodedBody")
-                }
-            )
+                },
+                supportingContent = { Text(stringResource(Res.string.settings_contact_support_desc)) },
+                leadingContent = { Icon(Icons.Default.QuestionAnswer, contentDescription = null) }
+            ) {
+                Text(stringResource(Res.string.settings_contact_support))
+            }
         }
     }
 

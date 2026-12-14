@@ -7,11 +7,13 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 enum class ThemePreference {
-    SYSTEM, LIGHT, DARK
+    SYSTEM,
+    LIGHT,
+    DARK
 }
 
 class LocalSettings(private val settings: Settings) {
-    
+
     companion object {
         private const val KEY_ONBOARDING_COMPLETED = "is_onboarding_completed"
         private const val KEY_THEME_PREFERENCE = "theme_preference"
@@ -54,9 +56,7 @@ class LocalSettings(private val settings: Settings) {
             _themePreferenceFlow.value = value
         }
 
-    private fun getInitialUseDynamicColor(): Boolean {
-        return settings.getBoolean(KEY_USE_DYNAMIC_COLOR, true)
-    }
+    private fun getInitialUseDynamicColor(): Boolean = settings.getBoolean(KEY_USE_DYNAMIC_COLOR, true)
 
     var useDynamicColor: Boolean
         get() = _useDynamicColorFlow.value

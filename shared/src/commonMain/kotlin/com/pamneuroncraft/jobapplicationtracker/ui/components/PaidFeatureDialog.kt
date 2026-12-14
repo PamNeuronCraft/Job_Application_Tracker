@@ -2,8 +2,8 @@ package com.pamneuroncraft.jobapplicationtracker.ui.components
 
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import org.jetbrains.compose.resources.stringResource
 import com.pamneuroncraft.jobapplicationtracker.shared.*
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun PaidFeatureDialog(

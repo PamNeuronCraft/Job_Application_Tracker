@@ -9,10 +9,9 @@ import com.pamneuroncraft.jobapplicationtracker.domain.usecase.SyncJobStatusesFr
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 
-class EmailSyncWorker(
-    context: Context,
-    workerParams: WorkerParameters
-) : CoroutineWorker(context, workerParams), KoinComponent {
+class EmailSyncWorker(context: Context, workerParams: WorkerParameters) :
+    CoroutineWorker(context, workerParams),
+    KoinComponent {
 
     private val syncUseCase: SyncJobStatusesFromEmailUseCase by inject()
     private val notificationService: NotificationService by inject()
@@ -23,7 +22,7 @@ class EmailSyncWorker(
 
         return try {
             val result = syncUseCase()
-            
+
             if (result.isSuccess) {
                 val updatedCount = result.getOrNull() ?: 0
                 if (updatedCount > 0) {
@@ -38,7 +37,11 @@ class EmailSyncWorker(
             } else {
                 val error = result.exceptionOrNull()
                 Log.e("EmailSyncWorker", "Email sync failed: ${error?.message}")
-                Result.retry()
+                if (runAttemptCount < 3) {
+                    Result.retry()
+                } else {
+                    Result.failure()
+                }
             }
         } catch (e: Exception) {
             Log.e("EmailSyncWorker", "Unexpected error in EmailSyncWorker: ${e.message}", e)

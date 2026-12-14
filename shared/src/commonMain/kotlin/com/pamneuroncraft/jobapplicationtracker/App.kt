@@ -43,15 +43,14 @@ import com.pamneuroncraft.jobapplicationtracker.data.local.LocalSettings
 import com.pamneuroncraft.jobapplicationtracker.domain.repository.AuthService
 import com.pamneuroncraft.jobapplicationtracker.domain.repository.BillingManager
 import com.pamneuroncraft.jobapplicationtracker.domain.repository.SyncManager
-import com.pamneuroncraft.jobapplicationtracker.ui.navigation.JobAddEditKey
-import com.pamneuroncraft.jobapplicationtracker.ui.navigation.JobDetailKey
-import com.pamneuroncraft.jobapplicationtracker.ui.navigation.JobListKey
-import com.pamneuroncraft.jobapplicationtracker.ui.navigation.OnboardingKey
 import com.pamneuroncraft.jobapplicationtracker.shared.Res
 import com.pamneuroncraft.jobapplicationtracker.shared.paid_feature_summary_message
 import com.pamneuroncraft.jobapplicationtracker.shared.paid_feature_summary_title
 import com.pamneuroncraft.jobapplicationtracker.ui.components.PaidFeatureDialog
-import org.jetbrains.compose.resources.stringResource
+import com.pamneuroncraft.jobapplicationtracker.ui.navigation.JobAddEditKey
+import com.pamneuroncraft.jobapplicationtracker.ui.navigation.JobDetailKey
+import com.pamneuroncraft.jobapplicationtracker.ui.navigation.JobListKey
+import com.pamneuroncraft.jobapplicationtracker.ui.navigation.OnboardingKey
 import com.pamneuroncraft.jobapplicationtracker.ui.navigation.ProfileKey
 import com.pamneuroncraft.jobapplicationtracker.ui.navigation.SettingsKey
 import com.pamneuroncraft.jobapplicationtracker.ui.navigation.SubscriptionKey
@@ -69,14 +68,12 @@ import com.pamneuroncraft.jobapplicationtracker.ui.viewmodel.SettingsViewModel
 import com.pamneuroncraft.jobapplicationtracker.util.BiometricResult
 import com.pamneuroncraft.jobapplicationtracker.util.createBiometricManager
 import com.pamneuroncraft.jobapplicationtracker.util.rememberAppUpdateManager
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
-fun App(
-    initialUrl: String? = null,
-    initialShortcut: String? = null
-) {
+fun App(initialUrl: String? = null, initialShortcut: String? = null) {
     val localSettings: LocalSettings = koinInject()
     val authService: AuthService = koinInject()
     val billingManager: BillingManager = koinInject()
@@ -86,14 +83,20 @@ fun App(
     val themePreference by settingsViewModel.themePreference.collectAsState()
     val useDynamicColor by settingsViewModel.useDynamicColor.collectAsState()
     val appUpdateManager = rememberAppUpdateManager()
-    
+
     LaunchedEffect(Unit) {
         billingManager.initialize()
         appUpdateManager.checkForUpdates()
-        
+
         // Trigger initial sync on startup if user is signed in and has premium sync enabled
         if (authService.isUserSignedIn() && appConfig.featureGoogleDriveBackup) {
             syncManager.triggerSync()
+        }
+
+        // Trigger email status sync on app start if enabled
+        if (authService.isUserSignedIn() && appConfig.featureEmailSync && localSettings.isEmailSyncEnabled) {
+            syncManager.scheduleEmailSync()
+            syncManager.triggerEmailSync()
         }
     }
 
@@ -136,13 +139,9 @@ fun App(
 }
 
 @Composable
-fun LockScreen(
-    onUnlockRequested: () -> Unit,
-    triggerBiometric: Boolean,
-    onAuthenticated: () -> Unit
-) {
+fun LockScreen(onUnlockRequested: () -> Unit, triggerBiometric: Boolean, onAuthenticated: () -> Unit) {
     val biometricManager = createBiometricManager()
-    
+
     if (triggerBiometric) {
         biometricManager.Authenticate { result ->
             if (result is BiometricResult.Success) {
@@ -186,10 +185,7 @@ fun LockScreen(
 }
 
 @Composable
-fun MainAppNavigation(
-    initialUrl: String?,
-    initialShortcut: String? = null
-) {
+fun MainAppNavigation(initialUrl: String?, initialShortcut: String? = null) {
     val navController = rememberNavController()
     val localSettings: LocalSettings = koinInject()
     val appConfig: AppConfig = koinInject()
@@ -251,7 +247,7 @@ fun MainAppNavigation(
                             showPaidSummaryDialog = true
                         }
                     },
-                    icon = { 
+                    icon = {
                         BadgedBox(
                             badge = {
                                 if (!isPremium) {

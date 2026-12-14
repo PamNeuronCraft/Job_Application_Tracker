@@ -1,23 +1,23 @@
 package com.pamneuroncraft.jobapplicationtracker
 
 import android.app.Application
+import androidx.core.content.edit
 import com.google.android.gms.ads.MobileAds
 import com.google.firebase.firestore.FirebaseFirestore
 import com.pamneuroncraft.jobapplicationtracker.di.initKoin
 import com.pamneuroncraft.jobapplicationtracker.domain.repository.BillingManager
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
 import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
-import kotlinx.coroutines.MainScope
-import kotlinx.coroutines.launch
-import androidx.core.content.edit
 
 class JobTrackerApp : Application() {
     private val billingManager: BillingManager by inject()
 
     override fun onCreate() {
         super.onCreate()
-        
+
         // Initialize Mobile Ads SDK
         MobileAds.initialize(this)
 
@@ -26,7 +26,7 @@ class JobTrackerApp : Application() {
         }
 
         handleFirestoreCacheRecovery()
-        
+
         initKoin {
             androidLogger()
             androidContext(this@JobTrackerApp)

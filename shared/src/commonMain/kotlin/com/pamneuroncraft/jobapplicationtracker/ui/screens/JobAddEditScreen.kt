@@ -58,7 +58,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import com.pamneuroncraft.jobapplicationtracker.util.BackHandler
 import com.pamneuroncraft.jobapplicationtracker.domain.model.CompensationType
 import com.pamneuroncraft.jobapplicationtracker.domain.model.JobStatus
 import com.pamneuroncraft.jobapplicationtracker.domain.model.JobType
@@ -91,9 +90,12 @@ import com.pamneuroncraft.jobapplicationtracker.ui.components.PermissionRational
 import com.pamneuroncraft.jobapplicationtracker.ui.theme.getJobStatusColor
 import com.pamneuroncraft.jobapplicationtracker.ui.util.DateFormatter
 import com.pamneuroncraft.jobapplicationtracker.ui.viewmodel.JobAddEditViewModel
+import com.pamneuroncraft.jobapplicationtracker.util.BackHandler
 import com.pamneuroncraft.jobapplicationtracker.util.Permission
 import com.pamneuroncraft.jobapplicationtracker.util.PermissionManager
 import com.pamneuroncraft.jobapplicationtracker.util.PermissionState
+import kotlin.time.Clock
+import kotlin.time.Instant
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
@@ -101,8 +103,6 @@ import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
-import kotlin.time.Clock
-import kotlin.time.Instant
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -135,7 +135,14 @@ fun JobAddEditScreen(
         showExitConfirmationDialog = true
     }
 
-    LaunchedEffect(jobId, prefilledJobName, prefilledCompanyName, prefilledDescription, prefilledCompensation, initialUrl) {
+    LaunchedEffect(
+        jobId,
+        prefilledJobName,
+        prefilledCompanyName,
+        prefilledDescription,
+        prefilledCompensation,
+        initialUrl
+    ) {
         viewModel.loadJob(
             jobId = jobId,
             prefilledJobName = prefilledJobName,
@@ -162,7 +169,19 @@ fun JobAddEditScreen(
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text(stringResource(if (jobId == null) Res.string.title_add_job else Res.string.title_edit_job)) },
+                title = {
+                    Text(
+                        stringResource(
+                            if (jobId ==
+                                null
+                            ) {
+                                Res.string.title_add_job
+                            } else {
+                                Res.string.title_edit_job
+                            }
+                        )
+                    )
+                },
                 navigationIcon = {
                     IconButton(onClick = handleBackNavigation) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.back))
@@ -228,7 +247,7 @@ fun JobAddEditScreen(
                 modifier = Modifier.fillMaxWidth(),
                 minLines = 3
             )
-            
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -242,7 +261,7 @@ fun JobAddEditScreen(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     singleLine = true
                 )
-                
+
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     CompensationType.entries.forEach { type ->
                         FilterChip(
@@ -282,11 +301,13 @@ fun JobAddEditScreen(
                     } else {
                         FilterChipDefaults.filterChipColors()
                     }
-                    
+
                     FilterChip(
                         selected = isSelected,
                         onClick = { viewModel.onStatusChange(jobStatus) },
-                        label = { Text(stringResource(jobStatus.labelRes), style = MaterialTheme.typography.bodySmall) },
+                        label = {
+                            Text(stringResource(jobStatus.labelRes), style = MaterialTheme.typography.bodySmall)
+                        },
                         colors = chipColors
                     )
                 }
@@ -326,7 +347,11 @@ fun JobAddEditScreen(
                 ListItem(
                     headlineContent = { Text(stringResource(Res.string.label_reminder)) },
                     supportingContent = {
-                        Text(text = reminderDuration?.let { stringResource(it.labelRes) } ?: stringResource(Res.string.no_reminder_set))
+                        Text(
+                            text =
+                                reminderDuration?.let { stringResource(it.labelRes) }
+                                    ?: stringResource(Res.string.no_reminder_set)
+                        )
                     },
                     leadingContent = { Icon(Icons.Default.Notifications, contentDescription = null) },
                     trailingContent = {
@@ -381,12 +406,17 @@ fun JobAddEditScreen(
                 TextButton(onClick = {
                     datePickerState.selectedDateMillis?.let { millis ->
                         val current = interviewDate?.toLocalDateTime(TimeZone.currentSystemDefault())
-                        val newDate = Instant.fromEpochMilliseconds(millis).toLocalDateTime(TimeZone.currentSystemDefault())
+                        val newDate = Instant.fromEpochMilliseconds(
+                            millis
+                        ).toLocalDateTime(TimeZone.currentSystemDefault())
                         val updated = LocalDateTime(
-                            newDate.year, newDate.month, newDate.day,
-                            current?.hour ?: 9, current?.minute ?: 0
+                            newDate.year,
+                            newDate.month,
+                            newDate.day,
+                            current?.hour ?: 9,
+                            current?.minute ?: 0
                         ).toInstant(TimeZone.currentSystemDefault())
-                        
+
                         viewModel.onInterviewDateChange(updated)
                         if (current == null) {
                             showTimePicker = true
@@ -413,19 +443,22 @@ fun JobAddEditScreen(
             initialHour = current?.hour ?: 9,
             initialMinute = current?.minute ?: 0
         )
-        
+
         AlertDialog(
             onDismissRequest = { showTimePicker = false },
             confirmButton = {
                 TextButton(onClick = {
-                    val date = interviewDate?.toLocalDateTime(TimeZone.currentSystemDefault()) 
+                    val date = interviewDate?.toLocalDateTime(TimeZone.currentSystemDefault())
                         ?: Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault())
-                    
+
                     val updated = LocalDateTime(
-                        date.year, date.month, date.day,
-                        timePickerState.hour, timePickerState.minute
+                        date.year,
+                        date.month,
+                        date.day,
+                        timePickerState.hour,
+                        timePickerState.minute
                     ).toInstant(TimeZone.currentSystemDefault())
-                    
+
                     viewModel.onInterviewDateChange(updated)
                     showTimePicker = false
                 }) {

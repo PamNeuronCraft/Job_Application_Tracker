@@ -14,8 +14,8 @@ class AndroidAppUpdateManager(private val activity: Activity) : AppUpdateManager
     override fun checkForUpdates() {
         val task = manager.appUpdateInfo
         task.addOnSuccessListener { info ->
-            if (info.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE
-                && info.isUpdateTypeAllowed(AppUpdateType.IMMEDIATE)
+            if (info.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE &&
+                info.isUpdateTypeAllowed(AppUpdateType.IMMEDIATE)
             ) {
                 manager.startUpdateFlowForResult(
                     info,

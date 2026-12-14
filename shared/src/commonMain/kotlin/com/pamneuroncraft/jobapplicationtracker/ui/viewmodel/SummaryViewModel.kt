@@ -25,9 +25,9 @@ class SummaryViewModel(
     private val _isRefreshing = MutableStateFlow(false)
     val isRefreshing: StateFlow<Boolean> = _isRefreshing.asStateFlow()
 
-    private val _refreshTrigger = MutableStateFlow(0)
+    private val refreshTrigger = MutableStateFlow(0)
 
-    val analytics: StateFlow<JobAnalytics?> = _refreshTrigger
+    val analytics: StateFlow<JobAnalytics?> = refreshTrigger
         .flatMapLatest { getJobAnalyticsUseCase() }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
@@ -36,7 +36,7 @@ class SummaryViewModel(
     fun refresh() {
         viewModelScope.launch {
             _isRefreshing.value = true
-            _refreshTrigger.value++
+            refreshTrigger.value++
             delay(400)
             _isRefreshing.value = false
         }

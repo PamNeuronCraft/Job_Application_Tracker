@@ -3,11 +3,7 @@ package com.pamneuroncraft.jobapplicationtracker.domain.repository
 import com.pamneuroncraft.jobapplicationtracker.domain.model.EmailProvider
 import kotlinx.coroutines.flow.Flow
 
-data class User(
-    val uid: String,
-    val email: String?,
-    val displayName: String?
-)
+data class User(val uid: String, val email: String?, val displayName: String?)
 
 interface AuthService {
     val currentUser: Flow<User?>

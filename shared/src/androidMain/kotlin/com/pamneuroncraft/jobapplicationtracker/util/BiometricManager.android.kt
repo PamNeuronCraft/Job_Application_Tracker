@@ -8,22 +8,20 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
 
-class AndroidBiometricManager(
-    private val activity: FragmentActivity
-) : BiometricManager {
+class AndroidBiometricManager(private val activity: FragmentActivity) : BiometricManager {
 
     override fun canAuthenticate(): Boolean {
         val biometricManager = AndroidBiometricManager.from(activity)
         return biometricManager.canAuthenticate(
-            AndroidBiometricManager.Authenticators.BIOMETRIC_STRONG or 
-            AndroidBiometricManager.Authenticators.DEVICE_CREDENTIAL
+            AndroidBiometricManager.Authenticators.BIOMETRIC_STRONG or
+                AndroidBiometricManager.Authenticators.DEVICE_CREDENTIAL
         ) == AndroidBiometricManager.BIOMETRIC_SUCCESS
     }
 
     @Composable
     override fun Authenticate(onResult: (BiometricResult) -> Unit) {
         val executor = ContextCompat.getMainExecutor(activity)
-        
+
         LaunchedEffect(Unit) {
             val biometricPrompt = BiometricPrompt(
                 activity,
@@ -47,8 +45,8 @@ class AndroidBiometricManager(
                 .setTitle("Unlock Job Tracker")
                 .setSubtitle("Use your biometric credential to continue")
                 .setAllowedAuthenticators(
-                    AndroidBiometricManager.Authenticators.BIOMETRIC_STRONG or 
-                    AndroidBiometricManager.Authenticators.DEVICE_CREDENTIAL
+                    AndroidBiometricManager.Authenticators.BIOMETRIC_STRONG or
+                        AndroidBiometricManager.Authenticators.DEVICE_CREDENTIAL
                 )
                 .build()
 

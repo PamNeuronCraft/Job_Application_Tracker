@@ -10,14 +10,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import org.jetbrains.compose.resources.stringResource
 import com.pamneuroncraft.jobapplicationtracker.shared.*
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun PremiumUpsellDialog(
-    onDismiss: () -> Unit,
-    onNavigateToSubscription: () -> Unit
-) {
+fun PremiumUpsellDialog(onDismiss: () -> Unit, onNavigateToSubscription: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         icon = {
@@ -37,7 +34,7 @@ fun PremiumUpsellDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(Res.string.upsell_desc))
-                
+
                 PremiumBenefitItem(stringResource(Res.string.benefit_ai_extraction))
                 PremiumBenefitItem(stringResource(Res.string.benefit_visual_analytics))
                 PremiumBenefitItem(stringResource(Res.string.benefit_google_drive))

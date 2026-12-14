@@ -11,8 +11,6 @@ enum class AppCurrency(val code: String, val symbol: String) {
     NGN("NGN", "₦");
 
     companion object {
-        fun fromCode(code: String): AppCurrency {
-            return entries.find { it.code == code } ?: USD
-        }
+        fun fromCode(code: String): AppCurrency = entries.find { it.code == code } ?: USD
     }
 }

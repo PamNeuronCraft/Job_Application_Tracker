@@ -7,15 +7,15 @@ import com.pamneuroncraft.jobapplicationtracker.data.repository.FirebaseCloudBac
 import com.pamneuroncraft.jobapplicationtracker.data.repository.JobRepositoryImpl
 import com.pamneuroncraft.jobapplicationtracker.domain.repository.AuthService
 import com.pamneuroncraft.jobapplicationtracker.domain.repository.CloudBackupService
-import com.pamneuroncraft.jobapplicationtracker.domain.repository.JobRepository
 import com.pamneuroncraft.jobapplicationtracker.domain.repository.JobExtractor
+import com.pamneuroncraft.jobapplicationtracker.domain.repository.JobRepository
 import com.pamneuroncraft.jobapplicationtracker.domain.repository.SocialAuthManager
 import com.pamneuroncraft.jobapplicationtracker.domain.repository.createSocialAuthManager
 import com.pamneuroncraft.jobapplicationtracker.domain.usecase.*
 import com.pamneuroncraft.jobapplicationtracker.ui.viewmodel.*
 import com.pamneuroncraft.jobapplicationtracker.util.PermissionManager
-import com.pamneuroncraft.jobapplicationtracker.util.createPermissionManager
 import com.pamneuroncraft.jobapplicationtracker.util.createAnalyticsHelper
+import com.pamneuroncraft.jobapplicationtracker.util.createPermissionManager
 import com.russhwolf.settings.Settings
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
@@ -44,7 +44,7 @@ val useCaseModule = module {
     single { GetJobAnalyticsUseCase(get()) }
     single { ExportJobsToCsvUseCase(get()) }
     single { CloudBackupUseCase(get(), get()) }
-    single { SyncJobStatusesFromEmailUseCase(get(), get(), get(), get(), get()) }
+    single { SyncJobStatusesFromEmailUseCase(get(), get(), get(), get(), get(), get(), get()) }
     single {
         JobUseCases(
             getJobs = get(),
@@ -71,4 +71,3 @@ val viewModelModule = module {
     viewModelOf(::SummaryViewModel)
     viewModelOf(::SubscriptionViewModel)
 }
-

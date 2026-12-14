@@ -6,8 +6,13 @@ const cheerio = require("cheerio");
 
 setGlobalOptions({maxInstances: 10});
 
-// Initialize Gemini with server-side secret key
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+/**
+ * Lazily initializes the Gemini client using the runtime secret.
+ * @return {GoogleGenerativeAI} Initialized Gemini client.
+ */
+function getGenAI() {
+  return new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+}
 
 /**
  * Helper to safely extract JSON from AI markdown response.
@@ -41,16 +46,30 @@ function parseJsonFromText(rawText) {
 }
 
 /**
- * Helper to clean and sanitize input text.
+ * Helper to clean and sanitize HTML/text input.
  * @param {string} text Raw text to clean.
  * @return {string} Sanitized string.
  */
 function cleanText(text) {
   if (!text) return "";
   return text
+      .replace(/<style[\s\S]*?<\/style>/gi, " ")
+      .replace(/<script[\s\S]*?<\/script>/gi, " ")
       .replace(/<[^>]*>/g, " ")
+      .replace(/&nbsp;/gi, " ")
+      .replace(/&amp;/gi, "&")
       .replace(/\s+/g, " ")
       .trim();
+}
+
+/**
+ * Helper to sanitize sender header without stripping <email@domain>.
+ * @param {string} sender Raw From header value.
+ * @return {string} Sanitized sender string.
+ */
+function cleanSenderHeader(sender) {
+  if (!sender) return "";
+  return String(sender).replace(/\s+/g, " ").trim().substring(0, 300);
 }
 
 /**
@@ -111,7 +130,7 @@ exports.extractJobFromUrl = onCall(
           ${pageText}
         `.trim();
 
-        const model = genAI.getGenerativeModel({
+        const model = getGenAI().getGenerativeModel({
           model: "gemini-3.6-flash",
           generationConfig: {
             responseMimeType: "application/json",
@@ -150,7 +169,7 @@ exports.extractStatusUpdateFromEmail = onCall(
         throw new HttpsError("unauthenticated", "User must be authenticated.");
       }
 
-      const {subject, emailBody} = request.data;
+      const {subject, emailBody, sender} = request.data;
       if (!subject && !emailBody) {
         throw new HttpsError(
             "invalid-argument",
@@ -159,31 +178,64 @@ exports.extractStatusUpdateFromEmail = onCall(
       }
 
       try {
+        const cleanSender = cleanSenderHeader(sender);
         const cleanSubject = cleanText(subject).substring(0, 500);
         const cleanBody = cleanText(emailBody).substring(0, 5000);
 
         const prompt = `
-          Analyze the email subject and body below regarding a job application.
-          Determine if it indicates a job application status update.
+          Analyze the email sender, subject, and body below regarding a
+          job application. Determine if it indicates a job application
+          status update.
 
           Allowed status values for "newStatus":
           - "APPLIED": Application received / confirmation of submission.
-          - "INTERVIEW": Invitation to interview, phone screen, coding assessment, or scheduling.
-          - "OFFER": Job offer extended or details on offer package.
-          - "NO_OFFER": Application rejected, position filled, or decision not to move forward.
+          - "INTERVIEW": Invitation to interview, phone screen, intro call,
+            job inquiry call, coding assessment, or confirmed recruiting
+            meeting/booking (e.g., Microsoft Bookings, Calendly, GoodTime,
+            MS Teams, Zoom, Webex, or Google Meet invite).
+          - "OFFER": Formal, verbal, or contingent job offer extended,
+            offer package/compensation details for an extended offer, or an
+            e-signature offer letter / employment agreement (e.g., DocuSign,
+            Adobe Sign, Workday, Greenhouse, Rippling). Asking about salary
+            expectations or sharing a job's pay range during screening is
+            NOT "OFFER".
+          - "NO_OFFER": Application rejected, position filled, or decision
+            not to move forward / pursue other candidates.
+
+          Rules for extraction:
+          - For "companyName", check the body, signature, subject, AND the
+            "From" sender display name or email domain/subdomain (e.g.,
+            "cvshealth@myworkday.com" or "bookings.cvshealth.com" ->
+            "CVS Health"). Strip suffixes like "Talent Acquisition",
+            "Recruiting", "Careers", "Job Inquiry", recruiter names, "®",
+            or "™". If the company cannot be determined, use null.
+          - For "jobTitle", extract the clean role title if present,
+            omitting requisition IDs (like "R1109548", "JR122209") and
+            status tags like "(Open)". Do NOT put generic meeting names
+            like "Intro & Job Inquiry" as jobTitle; use null instead.
+          - For "interviewDateIso", if "newStatus" is "INTERVIEW" and a
+            confirmed interview start date and time are stated (respecting
+            any timezone or UTC offset), return the start timestamp in
+            ISO-8601 UTC format (e.g. "2026-12-08T15:00:00Z"); otherwise
+            return null.
+          - Promotional offers, receipts, orders, newsletters, career
+            platform perks, and job alerts are NOT status updates
+            ("isJobStatusUpdate": false).
 
           Return a JSON object with:
-          - "isJobStatusUpdate": boolean (true if this is a job application status update, false otherwise)
-          - "companyName": string or null (the company name)
-          - "jobTitle": string or null (the position/job title if found)
-          - "newStatus": string or null (one of "APPLIED", "INTERVIEW", "OFFER", "NO_OFFER")
-          - "confidence": number between 0.0 and 1.0 (how confident you are in this classification)
+          - "isJobStatusUpdate": boolean
+          - "companyName": string or null
+          - "jobTitle": string or null
+          - "newStatus": "APPLIED"|"INTERVIEW"|"OFFER"|"NO_OFFER"|null
+          - "interviewDateIso": string or null
+          - "confidence": number between 0.0 and 1.0
 
+          From: ${cleanSender}
           Subject: ${cleanSubject}
           Body: ${cleanBody}
         `.trim();
 
-        const model = genAI.getGenerativeModel({
+        const model = getGenAI().getGenerativeModel({
           model: "gemini-3.6-flash",
           generationConfig: {
             responseMimeType: "application/json",
@@ -194,7 +246,10 @@ exports.extractStatusUpdateFromEmail = onCall(
         const rawText = aiResult.response.text();
         const parsed = parseJsonFromText(rawText);
 
-        if (!parsed || !parsed.isJobStatusUpdate || !parsed.companyName || !parsed.newStatus) {
+        const hasIdentifier = Boolean(parsed &&
+            (parsed.companyName || parsed.jobTitle));
+        if (!parsed || !parsed.isJobStatusUpdate ||
+            !hasIdentifier || !parsed.newStatus) {
           return null;
         }
 
@@ -208,11 +263,24 @@ exports.extractStatusUpdateFromEmail = onCall(
           return null;
         }
 
+        const confidence = typeof parsed.confidence === "number" ?
+          parsed.confidence : 0.5;
+
+        let interviewDateIso = null;
+        if (status === "INTERVIEW" &&
+            typeof parsed.interviewDateIso === "string") {
+          const parsedMs = Date.parse(parsed.interviewDateIso);
+          if (!Number.isNaN(parsedMs)) {
+            interviewDateIso = new Date(parsedMs).toISOString();
+          }
+        }
+
         return {
-          companyName: parsed.companyName,
+          companyName: parsed.companyName || null,
           jobTitle: parsed.jobTitle || null,
           newStatus: status,
-          confidence: typeof parsed.confidence === "number" ? parsed.confidence : 0.5,
+          interviewDateIso: interviewDateIso,
+          confidence: confidence,
         };
       } catch (error) {
         console.error("Error in extractStatusUpdateFromEmail:", error);

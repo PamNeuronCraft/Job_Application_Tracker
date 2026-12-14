@@ -15,12 +15,9 @@ enum class PermissionState {
 interface PermissionManager {
     fun checkPermission(permission: Permission): PermissionState
     fun openAppSettings()
-    
+
     @Composable
-    fun RequestPermission(
-        permission: Permission,
-        onResult: (Boolean) -> Unit
-    )
+    fun RequestPermission(permission: Permission, onResult: (Boolean) -> Unit)
 }
 
 expect fun createPermissionManager(): PermissionManager

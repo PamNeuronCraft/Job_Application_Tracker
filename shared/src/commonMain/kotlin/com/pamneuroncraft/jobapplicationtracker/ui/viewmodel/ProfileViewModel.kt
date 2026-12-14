@@ -6,12 +6,13 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.pamneuroncraft.jobapplicationtracker.AppConfig
 import com.pamneuroncraft.jobapplicationtracker.domain.repository.AuthService
-import com.pamneuroncraft.jobapplicationtracker.domain.repository.CloudBackupService
-import com.pamneuroncraft.jobapplicationtracker.domain.repository.User
-import com.pamneuroncraft.jobapplicationtracker.domain.repository.SyncManager
 import com.pamneuroncraft.jobapplicationtracker.domain.repository.BillingManager
+import com.pamneuroncraft.jobapplicationtracker.domain.repository.CloudBackupService
 import com.pamneuroncraft.jobapplicationtracker.domain.repository.JobRepository
+import com.pamneuroncraft.jobapplicationtracker.domain.repository.SyncManager
+import com.pamneuroncraft.jobapplicationtracker.domain.repository.User
 import com.pamneuroncraft.jobapplicationtracker.util.AnalyticsHelper
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.SharingStarted
@@ -19,7 +20,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import kotlin.time.Duration.Companion.milliseconds
 
 class ProfileViewModel(
     private val authService: AuthService,
@@ -64,7 +64,7 @@ class ProfileViewModel(
             _isLoading.value = true
             showError(null)
             authService.signUp(email, password, name)
-                .onSuccess { 
+                .onSuccess {
                     _registrationSuccess.value = true
                     onAuthSuccess()
                 }
@@ -116,7 +116,7 @@ class ProfileViewModel(
             _isLoading.value = true
             showError(null)
             authService.sendPasswordResetEmail(email)
-                .onSuccess { 
+                .onSuccess {
                     _passwordResetSent.value = true
                 }
                 .onFailure { showError(it.message) }
@@ -141,7 +141,7 @@ class ProfileViewModel(
         viewModelScope.launch {
             // Clear local data on sign out to prevent data leakage between accounts
             jobRepository.deleteAllJobs()
-            
+
             billingManager.logOut()
             analyticsHelper.setUserId(null)
             analyticsHelper.logEvent("sign_out")
@@ -172,7 +172,7 @@ class ProfileViewModel(
             _isLoading.value = false
         }
     }
-    
+
     fun resetRegistrationState() {
         _registrationSuccess.value = false
     }

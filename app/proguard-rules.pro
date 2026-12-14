@@ -39,6 +39,19 @@
 }
 
 # =========================================================
+# Google API Client & Gmail API (reflection via @Key)
+# =========================================================
+-keepattributes Signature,RuntimeVisibleAnnotations,AnnotationDefault
+-keep class com.google.api.services.gmail.model.** { *; }
+-keepclassmembers class * {
+    @com.google.api.client.util.Key <fields>;
+}
+-keep class com.google.api.client.json.** { *; }
+-dontwarn com.google.api.client.**
+-dontwarn com.google.auth.**
+-dontwarn org.apache.http.**
+
+# =========================================================
 # General KMP safety nets
 # =========================================================
 -dontwarn kotlin.reflect.jvm.internal.**

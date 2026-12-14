@@ -11,9 +11,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 
-class JobExtractorImpl(
-    private val functions: FirebaseFunctions
-) : JobExtractor {
+class JobExtractorImpl(private val functions: FirebaseFunctions) : JobExtractor {
 
     override suspend fun extractFromUrl(url: String): ExtractedJob = withContext(Dispatchers.IO) {
         val trace = FirebasePerformance.getInstance().newTrace("ai_job_extraction")
@@ -46,13 +44,18 @@ class JobExtractorImpl(
         }
     }
 
-    override suspend fun extractStatusUpdate(emailBody: String, subject: String): JobStatusUpdate? = withContext(Dispatchers.IO) {
+    override suspend fun extractStatusUpdate(
+        emailBody: String,
+        subject: String,
+        sender: String
+    ): Result<JobStatusUpdate?> = withContext(Dispatchers.IO) {
         try {
             Log.d("JobExtractor", "Extracting status update via Cloud Function for subject: $subject")
 
             val data = mapOf(
                 "subject" to subject,
-                "emailBody" to emailBody
+                "emailBody" to emailBody,
+                "sender" to sender
             )
 
             val result = functions
@@ -60,31 +63,38 @@ class JobExtractorImpl(
                 .call(data)
                 .await()
 
-            val resultMap = result.data as? Map<*, *> ?: return@withContext null
+            val resultMap = result.data as? Map<*, *> ?: return@withContext Result.success(null)
             Log.d("JobExtractor", "Raw Status Update Result: $resultMap")
 
-            val companyName = resultMap["companyName"] as? String ?: return@withContext null
-            val jobTitle = resultMap["jobTitle"] as? String
-            val newStatusStr = resultMap["newStatus"] as? String ?: return@withContext null
+            val companyName = (resultMap["companyName"] as? String)?.takeIf { it.isNotBlank() }
+            val jobTitle = (resultMap["jobTitle"] as? String)?.takeIf { it.isNotBlank() }
+            if (companyName == null && jobTitle == null) {
+                return@withContext Result.success(null)
+            }
+            val newStatusStr = resultMap["newStatus"] as? String ?: return@withContext Result.success(null)
             val confidence = (resultMap["confidence"] as? Number)?.toFloat() ?: 0f
             val sourceEmailId = resultMap["sourceEmailId"] as? String ?: ""
+            val interviewDateIso = (resultMap["interviewDateIso"] as? String)?.takeIf { it.isNotBlank() }
 
             val newStatus = try {
                 JobStatus.valueOf(newStatusStr)
             } catch (_: Exception) {
-                return@withContext null
+                return@withContext Result.success(null)
             }
 
-            JobStatusUpdate(
-                companyName = companyName,
-                jobTitle = jobTitle,
-                newStatus = newStatus,
-                confidence = confidence,
-                sourceEmailId = sourceEmailId
+            Result.success(
+                JobStatusUpdate(
+                    companyName = companyName,
+                    jobTitle = jobTitle,
+                    newStatus = newStatus,
+                    confidence = confidence,
+                    sourceEmailId = sourceEmailId,
+                    interviewDateIso = interviewDateIso
+                )
             )
         } catch (e: Exception) {
             Log.e("JobExtractor", "Cloud Function Error in extractStatusUpdate: ${e.message}", e)
-            null
+            Result.failure(e)
         }
     }
 }

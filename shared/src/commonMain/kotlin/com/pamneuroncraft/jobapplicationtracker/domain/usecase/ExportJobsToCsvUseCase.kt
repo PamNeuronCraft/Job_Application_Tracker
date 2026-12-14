@@ -4,14 +4,12 @@ import com.pamneuroncraft.jobapplicationtracker.domain.model.CompensationType
 import com.pamneuroncraft.jobapplicationtracker.domain.repository.JobRepository
 import kotlinx.coroutines.flow.first
 
-class ExportJobsToCsvUseCase(
-    private val repository: JobRepository
-) {
+class ExportJobsToCsvUseCase(private val repository: JobRepository) {
     suspend operator fun invoke(): String {
         val jobs = repository.getAllJobs().first()
-        
+
         val header = "Job Name,Company Name,Status,Job Type,Amount,Type,Date Added\n"
-        
+
         val rows = jobs.joinToString("\n") { job ->
             listOf(
                 escapeCsv(job.jobName),
@@ -23,7 +21,7 @@ class ExportJobsToCsvUseCase(
                 job.dateAdded.toString()
             ).joinToString(",")
         }
-        
+
         return header + rows
     }
 

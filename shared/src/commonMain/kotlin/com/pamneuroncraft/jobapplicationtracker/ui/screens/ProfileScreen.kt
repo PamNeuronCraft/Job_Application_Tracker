@@ -16,20 +16,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.pamneuroncraft.jobapplicationtracker.domain.repository.BillingManager
 import com.pamneuroncraft.jobapplicationtracker.domain.repository.SocialAuthManager
-import com.pamneuroncraft.jobapplicationtracker.ui.components.AdBanner
-import com.pamneuroncraft.jobapplicationtracker.ui.components.PremiumUpsellDialog
-import com.pamneuroncraft.jobapplicationtracker.ui.theme.JobApplicationTrackerTheme
-import com.pamneuroncraft.jobapplicationtracker.ui.viewmodel.ProfileViewModel
-import com.pamneuroncraft.jobapplicationtracker.ui.util.rememberPlatformContext
-import kotlinx.coroutines.launch
-import org.koin.compose.koinInject
-import org.koin.compose.viewmodel.koinViewModel
-import org.jetbrains.compose.resources.stringResource
 import com.pamneuroncraft.jobapplicationtracker.shared.Res
 import com.pamneuroncraft.jobapplicationtracker.shared.already_have_account
 import com.pamneuroncraft.jobapplicationtracker.shared.back
@@ -53,8 +50,8 @@ import com.pamneuroncraft.jobapplicationtracker.shared.manage_subscription
 import com.pamneuroncraft.jobapplicationtracker.shared.ok
 import com.pamneuroncraft.jobapplicationtracker.shared.password_reset_sent_message
 import com.pamneuroncraft.jobapplicationtracker.shared.password_reset_sent_title
-import com.pamneuroncraft.jobapplicationtracker.shared.profile
 import com.pamneuroncraft.jobapplicationtracker.shared.privacy_policy
+import com.pamneuroncraft.jobapplicationtracker.shared.profile
 import com.pamneuroncraft.jobapplicationtracker.shared.reset_password_message
 import com.pamneuroncraft.jobapplicationtracker.shared.reset_password_title
 import com.pamneuroncraft.jobapplicationtracker.shared.send_email
@@ -63,13 +60,16 @@ import com.pamneuroncraft.jobapplicationtracker.shared.sign_out
 import com.pamneuroncraft.jobapplicationtracker.shared.sign_up
 import com.pamneuroncraft.jobapplicationtracker.shared.sign_up_terms_agreement
 import com.pamneuroncraft.jobapplicationtracker.shared.terms_and_conditions
-import androidx.compose.ui.text.LinkAnnotation
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.TextLinkStyles
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDecoration
 import com.pamneuroncraft.jobapplicationtracker.shared.welcome_back
+import com.pamneuroncraft.jobapplicationtracker.ui.components.AdBanner
+import com.pamneuroncraft.jobapplicationtracker.ui.components.PremiumUpsellDialog
+import com.pamneuroncraft.jobapplicationtracker.ui.theme.JobApplicationTrackerTheme
+import com.pamneuroncraft.jobapplicationtracker.ui.util.rememberPlatformContext
+import com.pamneuroncraft.jobapplicationtracker.ui.viewmodel.ProfileViewModel
+import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
+import org.koin.compose.viewmodel.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -86,7 +86,7 @@ fun ProfileScreen(
     val error by viewModel.error
     val registrationSuccess by viewModel.registrationSuccess
     val passwordResetSent by viewModel.passwordResetSent
-    
+
     val scope = rememberCoroutineScope()
     val platformContext = rememberPlatformContext()
 
@@ -178,7 +178,10 @@ fun ProfileScreen(
                 actions = {
                     if (user != null) {
                         IconButton(onClick = { viewModel.signOut() }) {
-                            Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = stringResource(Res.string.sign_out))
+                            Icon(
+                                Icons.AutoMirrored.Filled.Logout,
+                                contentDescription = stringResource(Res.string.sign_out)
+                            )
                         }
                     }
                 }
@@ -206,10 +209,10 @@ fun ProfileScreen(
                     .clip(CircleShape)
                     .background(MaterialTheme.colorScheme.primaryContainer),
                 contentAlignment = Alignment.Center
-            ) { 
+            ) {
                 Text(
-                    text = user?.displayName?.firstOrNull()?.toString()?.uppercase() 
-                        ?: user?.email?.firstOrNull()?.toString()?.uppercase() 
+                    text = user?.displayName?.firstOrNull()?.toString()?.uppercase()
+                        ?: user?.email?.firstOrNull()?.toString()?.uppercase()
                         ?: "G",
                     style = MaterialTheme.typography.displayMedium,
                     color = MaterialTheme.colorScheme.onPrimaryContainer
@@ -220,7 +223,10 @@ fun ProfileScreen(
 
             if (user != null) {
                 Text(
-                    text = stringResource(Res.string.hello_user, user?.displayName ?: stringResource(Res.string.default_user)),
+                    text = stringResource(
+                        Res.string.hello_user,
+                        user?.displayName ?: stringResource(Res.string.default_user)
+                    ),
                     style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.Bold
                 )
@@ -229,7 +235,7 @@ fun ProfileScreen(
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                
+
                 Spacer(modifier = Modifier.height(32.dp))
 
                 Button(
@@ -243,7 +249,7 @@ fun ProfileScreen(
                 }
 
                 Spacer(modifier = Modifier.height(32.dp))
-                
+
                 Button(
                     onClick = { viewModel.signOut() },
                     modifier = Modifier.fillMaxWidth(),
@@ -255,7 +261,9 @@ fun ProfileScreen(
                 TextButton(
                     onClick = { showDeleteConfirmation = true },
                     modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error.copy(alpha = 0.7f))
+                    colors = ButtonDefaults.textButtonColors(
+                        contentColor = MaterialTheme.colorScheme.error.copy(alpha = 0.7f)
+                    )
                 ) {
                     Text(stringResource(Res.string.delete_account))
                 }
@@ -409,13 +417,15 @@ fun ProfileScreen(
                     onClick = { isSignUp = !isSignUp },
                     enabled = !isLoading
                 ) {
-                    Text(stringResource(if (isSignUp) Res.string.already_have_account else Res.string.dont_have_account))
+                    Text(
+                        stringResource(if (isSignUp) Res.string.already_have_account else Res.string.dont_have_account)
+                    )
                 }
 
                 HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
 
                 OutlinedButton(
-                    onClick = { 
+                    onClick = {
                         scope.launch {
                             try {
                                 val result = socialAuthManager.signInWithGoogle(platformContext)
@@ -435,7 +445,7 @@ fun ProfileScreen(
 
                 if (socialAuthManager.isAppleSignInSupported) {
                     OutlinedButton(
-                        onClick = { 
+                        onClick = {
                             scope.launch {
                                 val result = socialAuthManager.signInWithApple(platformContext)
                                 result?.let { viewModel.signInWithApple(it.idToken, it.rawNonce ?: "") }
@@ -447,7 +457,7 @@ fun ProfileScreen(
                         Text(stringResource(Res.string.continue_with_apple))
                     }
                 }
-                
+
                 Spacer(modifier = Modifier.height(32.dp))
             }
         }

@@ -10,4 +10,8 @@ class IosSyncManager : SyncManager {
     override fun scheduleEmailSync() {
         // iOS background fetch not implemented yet
     }
+
+    override fun triggerEmailSync() {
+        // iOS email sync not implemented yet
+    }
 }
