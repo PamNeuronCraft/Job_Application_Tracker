@@ -1,15 +1,21 @@
 package com.pamneuroncraft.jobapplicationtracker.util
 
-import android.app.Activity
+import android.content.Context
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.ActivityResultLauncher
+import androidx.activity.result.IntentSenderRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import com.google.android.play.core.appupdate.AppUpdateManagerFactory
+import com.google.android.play.core.appupdate.AppUpdateOptions
 import com.google.android.play.core.install.model.AppUpdateType
 import com.google.android.play.core.install.model.UpdateAvailability
 
-class AndroidAppUpdateManager(private val activity: Activity) : AppUpdateManager {
-    private val manager = AppUpdateManagerFactory.create(activity)
+class AndroidAppUpdateManager(context: Context, private val launcher: ActivityResultLauncher<IntentSenderRequest>) :
+    AppUpdateManager {
+    private val manager = AppUpdateManagerFactory.create(context)
 
     override fun checkForUpdates() {
         val task = manager.appUpdateInfo
@@ -19,9 +25,8 @@ class AndroidAppUpdateManager(private val activity: Activity) : AppUpdateManager
             ) {
                 manager.startUpdateFlowForResult(
                     info,
-                    AppUpdateType.IMMEDIATE,
-                    activity,
-                    999 // REQUEST_CODE
+                    launcher,
+                    AppUpdateOptions.defaultOptions(AppUpdateType.IMMEDIATE)
                 )
             }
         }
@@ -31,7 +36,12 @@ class AndroidAppUpdateManager(private val activity: Activity) : AppUpdateManager
 @Composable
 actual fun rememberAppUpdateManager(): AppUpdateManager {
     val context = LocalContext.current
-    return remember(context) {
-        AndroidAppUpdateManager(context as Activity)
+    val launcher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartIntentSenderForResult()
+    ) {
+        // Immediate update flow result is handled by Play Core
+    }
+    return remember(context, launcher) {
+        AndroidAppUpdateManager(context, launcher)
     }
 }

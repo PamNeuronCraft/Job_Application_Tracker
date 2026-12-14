@@ -84,6 +84,10 @@ buildkonfig {
 }
 
 kotlin {
+    compilerOptions {
+        freeCompilerArgs.add("-Xexpect-actual-classes")
+    }
+
     android {
         namespace = "com.pamneuroncraft.jobapplicationtracker.shared"
         compileSdk {

@@ -1,7 +1,6 @@
 package com.pamneuroncraft.jobapplicationtracker.ui.screens
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -122,32 +121,32 @@ fun JobListScreen(
                     modifier = Modifier.padding(bottom = 16.dp)
                 )
                 ListItem(
-                    headlineContent = { Text(stringResource(Res.string.manual_entry)) },
-                    leadingContent = { Icon(Icons.Default.EditNote, contentDescription = null) },
-                    modifier = Modifier.clickable {
+                    onClick = {
                         showAddOptions = false
                         onAddJob(JobAddEditKey())
-                    }
-                )
-                ListItem(
-                    headlineContent = {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(stringResource(Res.string.import_from_url_ai))
-                            if (!isPremium) {
-                                PremiumBadge(modifier = Modifier.padding(start = 8.dp))
-                            }
-                        }
                     },
-                    leadingContent = { Icon(Icons.Default.Link, contentDescription = null) },
-                    modifier = Modifier.clickable {
+                    leadingContent = { Icon(Icons.Default.EditNote, contentDescription = null) }
+                ) {
+                    Text(stringResource(Res.string.manual_entry))
+                }
+                ListItem(
+                    onClick = {
                         showAddOptions = false
                         if (appConfig.featureAiImport) {
                             showImportDialog = true
                         } else {
                             paidFeatureToShow = PaidFeatureType.AI_IMPORT
                         }
+                    },
+                    leadingContent = { Icon(Icons.Default.Link, contentDescription = null) }
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(stringResource(Res.string.import_from_url_ai))
+                        if (!isPremium) {
+                            PremiumBadge(modifier = Modifier.padding(start = 8.dp))
+                        }
                     }
-                )
+                }
             }
         }
     }

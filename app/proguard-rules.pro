@@ -30,6 +30,9 @@
 # =========================================================
 -keep class dev.gitlive.firebase.** { *; }
 -keepclassmembers class dev.gitlive.firebase.** { *; }
+# GitLive 3.0.0 internal pipeline helper references Kotlin Companion types that do not exist on Android's Java Firestore SDK
+-dontwarn com.google.firebase.firestore.Blob$Companion
+-dontwarn com.google.firebase.firestore.VectorValue$Companion
 
 # =========================================================
 # WorkManager (Worker constructors)
