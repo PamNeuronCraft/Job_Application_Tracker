@@ -31,7 +31,7 @@ fun JobApplicationTrackerTheme(
         ThemePreference.LIGHT -> false
         ThemePreference.DARK -> true
     }
-    
+
     val colorScheme = rememberPlatformColorScheme(
         darkTheme = darkTheme,
         dynamicColor = dynamicColor
@@ -47,10 +47,7 @@ fun JobApplicationTrackerTheme(
 }
 
 @Composable
-expect fun rememberPlatformColorScheme(
-    darkTheme: Boolean,
-    dynamicColor: Boolean
-): ColorScheme
+expect fun rememberPlatformColorScheme(darkTheme: Boolean, dynamicColor: Boolean): ColorScheme
 
 @Composable
 expect fun PlatformThemeSideEffects(darkTheme: Boolean)

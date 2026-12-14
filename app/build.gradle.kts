@@ -9,13 +9,16 @@ plugins {
     alias(libs.plugins.firebase.perf)
 }
 
-fun getSecret(key: String, default: String): String {
-    return System.getenv(key) ?: project.findProperty(key)?.toString() ?: default
-}
+fun getSecret(key: String, default: String): String =
+    System.getenv(key) ?: project.findProperty(key)?.toString() ?: default
 
 configure<com.android.build.api.dsl.ApplicationExtension> {
     namespace = "com.pamneuroncraft.jobapplicationtracker"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     val keystorePropertiesFile = rootProject.file("keystore.properties")
     val keystoreProperties = Properties()
@@ -46,11 +49,11 @@ configure<com.android.build.api.dsl.ApplicationExtension> {
         applicationId = "com.pamneuroncraft.jobapplicationtracker"
         minSdk = 24
         targetSdk = 37
-        
+
         val versionMajor = 1
         val versionMinor = 5
         val buildNumber = System.getenv("GITHUB_RUN_NUMBER")?.toInt() ?: 0
-        
+
         versionCode = (versionMajor * 10000) + (versionMinor * 100) + buildNumber
         versionName = "$versionMajor.$versionMinor.$buildNumber"
 
@@ -68,13 +71,14 @@ configure<com.android.build.api.dsl.ApplicationExtension> {
             isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro",
+                "proguard-rules.pro"
             )
             ndk {
                 debugSymbolLevel = "FULL"
             }
             signingConfig = signingConfigs.getByName("release")
-            manifestPlaceholders["adMobAppId"] = getSecret("ADMOB_APP_ID_PROD", "ca-app-pub-9098088729873683~6121804769")
+            manifestPlaceholders["adMobAppId"] =
+                getSecret("ADMOB_APP_ID_PROD", "ca-app-pub-9098088729873683~6121804769")
         }
     }
     compileOptions {
@@ -100,18 +104,18 @@ kotlin {
 
 dependencies {
     implementation(project(":shared"))
-    
+
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.analytics)
     implementation(libs.firebase.crashlytics)
     implementation(libs.firebase.firestore)
     implementation(libs.firebase.perf)
-    
+
     implementation(libs.androidx.core.splashscreen)
     implementation(libs.play.services.ads)
     implementation(libs.androidx.glance.appwidget)
     implementation(libs.androidx.glance.material3)
-    
+
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.espresso.core)

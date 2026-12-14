@@ -1,8 +1,8 @@
 package com.pamneuroncraft.jobapplicationtracker.domain.repository
 
+import androidx.paging.PagingData
 import com.pamneuroncraft.jobapplicationtracker.domain.model.JobApplication
 import kotlinx.coroutines.flow.Flow
-import androidx.paging.PagingData
 
 interface JobRepository {
     fun getAllJobs(): Flow<List<JobApplication>>

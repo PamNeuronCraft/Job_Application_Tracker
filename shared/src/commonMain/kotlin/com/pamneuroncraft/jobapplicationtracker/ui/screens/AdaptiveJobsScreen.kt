@@ -21,6 +21,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -50,6 +51,12 @@ fun AdaptiveJobsScreen(
     val scope = rememberCoroutineScope()
     val platformContext = rememberPlatformContext()
     var showExitDialog by remember { mutableStateOf(false) }
+    var lastSelectedJobId by rememberSaveable { mutableStateOf<String?>(null) }
+
+    val currentJobId = navigator.currentDestination?.contentKey
+    if (currentJobId != null) {
+        lastSelectedJobId = currentJobId
+    }
 
     val canNavigateBackInScaffold = navigator.canNavigateBack()
 
@@ -77,11 +84,22 @@ fun AdaptiveJobsScreen(
                     )
                 },
                 detailPane = {
-                    val jobId = navigator.currentDestination?.contentKey
-                    if (jobId != null) {
-                        val isListVisible = navigator.scaffoldValue[ListDetailPaneScaffoldRole.List] == PaneAdaptedValue.Expanded
+                    val isDetailExpanded =
+                        navigator.scaffoldValue[ListDetailPaneScaffoldRole.Detail] == PaneAdaptedValue.Expanded
+                    val isListExpanded =
+                        navigator.scaffoldValue[ListDetailPaneScaffoldRole.List] == PaneAdaptedValue.Expanded
+                    val isDetailStillShowing =
+                        scaffoldStateTransition.currentState[ListDetailPaneScaffoldRole.Detail] !=
+                            PaneAdaptedValue.Hidden ||
+                            scaffoldStateTransition.targetState[ListDetailPaneScaffoldRole.Detail] !=
+                            PaneAdaptedValue.Hidden
+
+                    val displayedJobId =
+                        currentJobId ?: if (!isDetailExpanded && isDetailStillShowing) lastSelectedJobId else null
+
+                    if (displayedJobId != null) {
                         JobDetailScreen(
-                            jobId = jobId,
+                            jobId = displayedJobId,
                             onBack = {
                                 if (navigator.canNavigateBack()) {
                                     scope.launch {
@@ -90,9 +108,9 @@ fun AdaptiveJobsScreen(
                                 }
                             },
                             onEditJob = onEditJob,
-                            isPane = isListVisible
+                            isPane = isListExpanded && isDetailExpanded
                         )
-                    } else {
+                    } else if (isDetailExpanded) {
                         // Placeholder for empty detail pane on large screens
                         EmptyDetailPane()
                     }

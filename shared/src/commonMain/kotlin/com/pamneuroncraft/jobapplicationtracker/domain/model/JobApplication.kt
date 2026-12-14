@@ -44,7 +44,9 @@ enum class ReminderDuration(val label: String) {
 
 @Serializable
 enum class JobType {
-    REMOTE, ONSITE, HYBRID;
+    REMOTE,
+    ONSITE,
+    HYBRID;
 
     val labelRes get() = when (this) {
         REMOTE -> Res.string.job_type_remote
@@ -55,7 +57,10 @@ enum class JobType {
 
 @Serializable
 enum class JobStatus {
-    APPLIED, INTERVIEW, OFFER, NO_OFFER;
+    APPLIED,
+    INTERVIEW,
+    OFFER,
+    NO_OFFER;
 
     val labelRes get() = when (this) {
         APPLIED -> Res.string.job_status_applied

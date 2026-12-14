@@ -17,10 +17,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.pamneuroncraft.jobapplicationtracker.ui.viewmodel.SubscriptionViewModel
-import org.koin.compose.viewmodel.koinViewModel
-import org.jetbrains.compose.resources.stringResource
 import com.pamneuroncraft.jobapplicationtracker.shared.*
+import com.pamneuroncraft.jobapplicationtracker.ui.viewmodel.SubscriptionViewModel
+import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.viewmodel.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -62,14 +62,18 @@ fun SubscriptionScreen(
             )
 
             Text(
-                text = stringResource(if (isPremium) Res.string.premium_member_title else Res.string.upgrade_premium_title),
+                text = stringResource(
+                    if (isPremium) Res.string.premium_member_title else Res.string.upgrade_premium_title
+                ),
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center
             )
 
             Text(
-                text = stringResource(if (isPremium) Res.string.premium_member_desc else Res.string.upgrade_premium_desc),
+                text = stringResource(
+                    if (isPremium) Res.string.premium_member_desc else Res.string.upgrade_premium_desc
+                ),
                 style = MaterialTheme.typography.bodyLarge,
                 textAlign = TextAlign.Center,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -81,10 +85,22 @@ fun SubscriptionScreen(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                BenefitRow(stringResource(Res.string.benefit_ai_extraction_title), stringResource(Res.string.benefit_ai_extraction_desc))
-                BenefitRow(stringResource(Res.string.benefit_visual_insights_title), stringResource(Res.string.benefit_visual_insights_desc))
-                BenefitRow(stringResource(Res.string.benefit_cloud_sync_title), stringResource(Res.string.benefit_cloud_sync_desc))
-                BenefitRow(stringResource(Res.string.benefit_no_ads_title), stringResource(Res.string.benefit_no_ads_desc))
+                BenefitRow(
+                    stringResource(Res.string.benefit_ai_extraction_title),
+                    stringResource(Res.string.benefit_ai_extraction_desc)
+                )
+                BenefitRow(
+                    stringResource(Res.string.benefit_visual_insights_title),
+                    stringResource(Res.string.benefit_visual_insights_desc)
+                )
+                BenefitRow(
+                    stringResource(Res.string.benefit_cloud_sync_title),
+                    stringResource(Res.string.benefit_cloud_sync_desc)
+                )
+                BenefitRow(
+                    stringResource(Res.string.benefit_no_ads_title),
+                    stringResource(Res.string.benefit_no_ads_desc)
+                )
             }
 
             if (error != null) {
@@ -107,7 +123,7 @@ fun SubscriptionScreen(
                 )
             } else {
                 Button(
-                    onClick = { 
+                    onClick = {
                         if (viewModel.isUserSignedIn) {
                             viewModel.subscribe()
                         } else {
@@ -119,14 +135,20 @@ fun SubscriptionScreen(
                     contentPadding = PaddingValues(16.dp)
                 ) {
                     if (isLoading) {
-                        CircularProgressIndicator(modifier = Modifier.size(24.dp), color = MaterialTheme.colorScheme.onPrimary)
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(24.dp),
+                            color = MaterialTheme.colorScheme.onPrimary
+                        )
                     } else {
-                        Text(stringResource(Res.string.subscribe_price, "$1.99"), style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            stringResource(Res.string.subscribe_price, "$1.99"),
+                            style = MaterialTheme.typography.titleMedium
+                        )
                     }
                 }
-                
+
                 TextButton(
-                    onClick = { 
+                    onClick = {
                         if (viewModel.isUserSignedIn) {
                             viewModel.restorePurchases()
                         } else {
@@ -163,7 +185,11 @@ private fun BenefitRow(title: String, description: String) {
         )
         Column {
             Text(text = title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-            Text(text = description, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                text = description,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }

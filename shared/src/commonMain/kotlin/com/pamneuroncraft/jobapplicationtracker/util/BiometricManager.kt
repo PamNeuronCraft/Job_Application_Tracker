@@ -4,11 +4,9 @@ import androidx.compose.runtime.Composable
 
 interface BiometricManager {
     fun canAuthenticate(): Boolean
-    
+
     @Composable
-    fun Authenticate(
-        onResult: (BiometricResult) -> Unit
-    )
+    fun Authenticate(onResult: (BiometricResult) -> Unit)
 }
 
 sealed class BiometricResult {

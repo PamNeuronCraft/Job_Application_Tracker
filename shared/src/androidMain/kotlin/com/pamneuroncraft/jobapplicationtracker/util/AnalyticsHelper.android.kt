@@ -7,9 +7,7 @@ import com.google.firebase.crashlytics.FirebaseCrashlytics
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 
-class AndroidAnalyticsHelper(
-    context: Context
-) : AnalyticsHelper {
+class AndroidAnalyticsHelper(context: Context) : AnalyticsHelper {
     private val analytics = FirebaseAnalytics.getInstance(context)
     private val crashlytics = FirebaseCrashlytics.getInstance()
 

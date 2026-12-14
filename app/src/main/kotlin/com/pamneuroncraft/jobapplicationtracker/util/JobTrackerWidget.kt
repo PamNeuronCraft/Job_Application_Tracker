@@ -16,7 +16,9 @@ import kotlinx.coroutines.flow.first
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 
-class JobTrackerWidget : GlanceAppWidget(), KoinComponent {
+class JobTrackerWidget :
+    GlanceAppWidget(),
+    KoinComponent {
     private val jobDao: JobDao by inject()
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {

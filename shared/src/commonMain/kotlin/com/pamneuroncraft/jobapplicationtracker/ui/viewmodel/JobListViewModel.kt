@@ -2,18 +2,18 @@ package com.pamneuroncraft.jobapplicationtracker.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.pamneuroncraft.jobapplicationtracker.AppConfig
-import com.pamneuroncraft.jobapplicationtracker.domain.model.JobApplication
-import com.pamneuroncraft.jobapplicationtracker.domain.usecase.JobUseCases
-import com.pamneuroncraft.jobapplicationtracker.data.local.LocalSettings
-import com.pamneuroncraft.jobapplicationtracker.domain.repository.AuthService
-import com.pamneuroncraft.jobapplicationtracker.domain.repository.SyncManager
-import kotlinx.coroutines.flow.*
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.FlowPreview
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
+import com.pamneuroncraft.jobapplicationtracker.AppConfig
+import com.pamneuroncraft.jobapplicationtracker.data.local.LocalSettings
+import com.pamneuroncraft.jobapplicationtracker.domain.model.JobApplication
+import com.pamneuroncraft.jobapplicationtracker.domain.repository.AuthService
+import com.pamneuroncraft.jobapplicationtracker.domain.repository.SyncManager
+import com.pamneuroncraft.jobapplicationtracker.domain.usecase.JobUseCases
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
 class JobListViewModel(

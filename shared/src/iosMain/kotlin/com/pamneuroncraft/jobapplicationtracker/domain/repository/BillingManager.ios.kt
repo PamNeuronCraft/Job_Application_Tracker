@@ -1,15 +1,17 @@
+@file:Suppress("ktlint:standard:filename")
+
 package com.pamneuroncraft.jobapplicationtracker.domain.repository
 
+import com.pamneuroncraft.jobapplicationtracker.AppBuildKonfig
+import com.pamneuroncraft.jobapplicationtracker.data.local.LocalSettings
 import com.revenuecat.purchases.kmp.Purchases
 import com.revenuecat.purchases.kmp.configure
 import com.revenuecat.purchases.kmp.models.CacheFetchPolicy
-import com.pamneuroncraft.jobapplicationtracker.AppBuildKonfig
-import com.pamneuroncraft.jobapplicationtracker.data.local.LocalSettings
+import kotlin.coroutines.resume
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.suspendCancellableCoroutine
-import kotlin.coroutines.resume
 
 class IosBillingManager(
     private val localSettings: LocalSettings,
@@ -42,8 +44,10 @@ class IosBillingManager(
             Purchases.sharedInstance.logIn(
                 newAppUserID = uid,
                 onError = { continuation.resume(Unit) },
-                onSuccess = { info, _ -> 
-                    val hasPremium = info.entitlements.active.containsKey("com․pamneuroncraft․jobapplicationtracker Pro")
+                onSuccess = { info, _ ->
+                    val hasPremium = info.entitlements.active.containsKey(
+                        "com․pamneuroncraft․jobapplicationtracker Pro"
+                    )
                     _isPremium.value = hasPremium || appConfig.isDebug
                     localSettings.isPremium = hasPremium
                     continuation.resume(Unit)
@@ -56,8 +60,10 @@ class IosBillingManager(
         suspendCancellableCoroutine { continuation ->
             Purchases.sharedInstance.logOut(
                 onError = { continuation.resume(Unit) },
-                onSuccess = { info -> 
-                    val hasPremium = info.entitlements.active.containsKey("com․pamneuroncraft․jobapplicationtracker Pro")
+                onSuccess = { info ->
+                    val hasPremium = info.entitlements.active.containsKey(
+                        "com․pamneuroncraft․jobapplicationtracker Pro"
+                    )
                     _isPremium.value = hasPremium || appConfig.isDebug
                     localSettings.isPremium = hasPremium
                     continuation.resume(Unit)
@@ -68,17 +74,21 @@ class IosBillingManager(
 
     private suspend fun updateEntitlementStatus() {
         try {
-            val hasPremium = suspendCancellableCoroutine { continuation ->
+            val hasPremium = suspendCancellableCoroutine<Boolean?> { continuation ->
                 Purchases.sharedInstance.getCustomerInfo(
                     fetchPolicy = CacheFetchPolicy.CACHE_ONLY,
-                    onError = { continuation.resume(false) },
-                    onSuccess = { info -> 
-                        continuation.resume(info.entitlements.active.containsKey("com․pamneuroncraft․jobapplicationtracker Pro"))
+                    onError = { continuation.resume(null) },
+                    onSuccess = { info ->
+                        continuation.resume(
+                            info.entitlements.active.containsKey("com․pamneuroncraft․jobapplicationtracker Pro")
+                        )
                     }
                 )
             }
-            _isPremium.value = hasPremium || appConfig.isDebug
-            localSettings.isPremium = hasPremium
+            if (hasPremium != null) {
+                _isPremium.value = hasPremium || appConfig.isDebug
+                localSettings.isPremium = hasPremium
+            }
         } catch (e: Exception) {
             // Keep local
         }
@@ -100,7 +110,9 @@ class IosBillingManager(
                             }
                         },
                         onSuccess = { _, customerInfo ->
-                            val hasPremium = customerInfo.entitlements.active.containsKey("com․pamneuroncraft․jobapplicationtracker Pro")
+                            val hasPremium = customerInfo.entitlements.active.containsKey(
+                                "com․pamneuroncraft․jobapplicationtracker Pro"
+                            )
                             _isPremium.value = hasPremium || appConfig.isDebug
                             localSettings.isPremium = hasPremium
                             continuation.resume(Result.success(Unit))
@@ -117,7 +129,9 @@ class IosBillingManager(
         Purchases.sharedInstance.restorePurchases(
             onError = { continuation.resume(Result.failure(Exception(it.message))) },
             onSuccess = { customerInfo ->
-                val hasPremium = customerInfo.entitlements.active.containsKey("com․pamneuroncraft․jobapplicationtracker Pro")
+                val hasPremium = customerInfo.entitlements.active.containsKey(
+                    "com․pamneuroncraft․jobapplicationtracker Pro"
+                )
                 _isPremium.value = hasPremium || appConfig.isDebug
                 localSettings.isPremium = hasPremium
                 continuation.resume(Result.success(Unit))

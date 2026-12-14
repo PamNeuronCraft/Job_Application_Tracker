@@ -79,6 +79,7 @@ class SettingsViewModel(
                     localSettings.isEmailSyncEnabled = true
                     _isEmailSyncEnabled.value = true
                     syncManager.scheduleEmailSync()
+                    syncManager.triggerEmailSync()
                 }
             } else {
                 localSettings.isEmailSyncEnabled = false

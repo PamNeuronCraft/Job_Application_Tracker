@@ -1,10 +1,13 @@
+@file:Suppress("ktlint:standard:filename")
+
 package com.pamneuroncraft.jobapplicationtracker.domain.repository
 
+import com.pamneuroncraft.jobapplicationtracker.AppBuildKonfig
+import com.pamneuroncraft.jobapplicationtracker.data.local.LocalSettings
 import com.revenuecat.purchases.kmp.Purchases
 import com.revenuecat.purchases.kmp.configure
 import com.revenuecat.purchases.kmp.models.CacheFetchPolicy
-import com.pamneuroncraft.jobapplicationtracker.AppBuildKonfig
-import com.pamneuroncraft.jobapplicationtracker.data.local.LocalSettings
+import kotlin.coroutines.resume
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -13,12 +16,12 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import org.koin.core.component.KoinComponent
-import kotlin.coroutines.resume
 
 class AndroidBillingManager(
     private val localSettings: LocalSettings,
     private val appConfig: com.pamneuroncraft.jobapplicationtracker.AppConfig
-) : BillingManager, KoinComponent {
+) : BillingManager,
+    KoinComponent {
 
     private val mainScope = CoroutineScope(Dispatchers.Main)
     private val _isPremium = MutableStateFlow(localSettings.isPremium || appConfig.isDebug)
@@ -31,7 +34,7 @@ class AndroidBillingManager(
             AppBuildKonfig.REVENUECAT_API_KEY_ANDROID_RELEASE
         }
         Purchases.configure(apiKey = apiKey) {
-            appUserId = null 
+            appUserId = null
         }
 
         updateEntitlementStatus()
@@ -41,12 +44,14 @@ class AndroidBillingManager(
         suspendCancellableCoroutine { continuation ->
             Purchases.sharedInstance.logIn(
                 newAppUserID = uid,
-                onError = { 
+                onError = {
                     android.util.Log.e("BillingManager", "Login failed: ${it.message}")
-                    continuation.resume(Unit) 
+                    continuation.resume(Unit)
                 },
-                onSuccess = { info, _ -> 
-                    val hasPremium = info.entitlements.active.containsKey("com․pamneuroncraft․jobapplicationtracker Pro")
+                onSuccess = { info, _ ->
+                    val hasPremium = info.entitlements.active.containsKey(
+                        "com․pamneuroncraft․jobapplicationtracker Pro"
+                    )
                     android.util.Log.d("BillingManager", "Login Success - Has Premium: $hasPremium")
                     _isPremium.value = hasPremium || appConfig.isDebug
                     localSettings.isPremium = hasPremium
@@ -59,12 +64,14 @@ class AndroidBillingManager(
     override suspend fun logOut() {
         suspendCancellableCoroutine { continuation ->
             Purchases.sharedInstance.logOut(
-                onError = { 
+                onError = {
                     android.util.Log.e("BillingManager", "Logout failed: ${it.message}")
-                    continuation.resume(Unit) 
+                    continuation.resume(Unit)
                 },
-                onSuccess = { info -> 
-                    val hasPremium = info.entitlements.active.containsKey("com․pamneuroncraft․jobapplicationtracker Pro")
+                onSuccess = { info ->
+                    val hasPremium = info.entitlements.active.containsKey(
+                        "com․pamneuroncraft․jobapplicationtracker Pro"
+                    )
                     android.util.Log.d("BillingManager", "Logout Success - Has Premium: $hasPremium")
                     _isPremium.value = hasPremium || appConfig.isDebug
                     localSettings.isPremium = hasPremium
@@ -76,22 +83,26 @@ class AndroidBillingManager(
 
     private suspend fun updateEntitlementStatus() {
         try {
-            val hasPremium = suspendCancellableCoroutine { continuation ->
+            val hasPremium = suspendCancellableCoroutine<Boolean?> { continuation ->
                 Purchases.sharedInstance.getCustomerInfo(
                     fetchPolicy = CacheFetchPolicy.FETCH_CURRENT,
-                    onError = { 
+                    onError = {
                         android.util.Log.e("BillingManager", "Fetch Customer Info Error: ${it.message}")
-                        continuation.resume(false) 
+                        continuation.resume(null)
                     },
-                    onSuccess = { info -> 
+                    onSuccess = { info ->
                         val keys = info.entitlements.active.keys
                         android.util.Log.d("BillingManager", "Active Entitlements found: $keys")
-                        continuation.resume(info.entitlements.active.containsKey("com․pamneuroncraft․jobapplicationtracker Pro"))
+                        continuation.resume(
+                            info.entitlements.active.containsKey("com․pamneuroncraft․jobapplicationtracker Pro")
+                        )
                     }
                 )
             }
-            _isPremium.value = hasPremium || appConfig.isDebug
-            localSettings.isPremium = hasPremium
+            if (hasPremium != null) {
+                _isPremium.value = hasPremium || appConfig.isDebug
+                localSettings.isPremium = hasPremium
+            }
         } catch (e: Exception) {
             android.util.Log.e("BillingManager", "Exception updating status: ${e.message}")
         }
@@ -99,9 +110,9 @@ class AndroidBillingManager(
 
     override suspend fun purchaseSubscription(): Result<Unit> = suspendCancellableCoroutine { continuation ->
         Purchases.sharedInstance.getOfferings(
-            onError = { 
+            onError = {
                 android.util.Log.e("BillingManager", "Get Offerings Error: ${it.message}")
-                continuation.resume(Result.failure(Exception(it.message))) 
+                continuation.resume(Result.failure(Exception(it.message)))
             },
             onSuccess = { offerings ->
                 val packageToBuy = offerings.current?.monthly
@@ -127,10 +138,15 @@ class AndroidBillingManager(
                         onSuccess = { _, customerInfo ->
                             val keys = customerInfo.entitlements.active.keys
                             android.util.Log.d("BillingManager", "Purchase Success. Active Entitlement Keys: $keys")
-                            
-                            val hasPremium = customerInfo.entitlements.active.containsKey("com․pamneuroncraft․jobapplicationtracker Pro")
-                            android.util.Log.d("BillingManager", "Match attempt for 'com․pamneuroncraft․jobapplicationtracker Pro': $hasPremium")
-                            
+
+                            val hasPremium = customerInfo.entitlements.active.containsKey(
+                                "com․pamneuroncraft․jobapplicationtracker Pro"
+                            )
+                            android.util.Log.d(
+                                "BillingManager",
+                                "Match attempt for 'com․pamneuroncraft․jobapplicationtracker Pro': $hasPremium"
+                            )
+
                             _isPremium.value = hasPremium || appConfig.isDebug
                             localSettings.isPremium = hasPremium
                             continuation.resume(Result.success(Unit))
@@ -147,7 +163,9 @@ class AndroidBillingManager(
         Purchases.sharedInstance.restorePurchases(
             onError = { continuation.resume(Result.failure(Exception(it.message))) },
             onSuccess = { customerInfo ->
-                val hasPremium = customerInfo.entitlements.active.containsKey("com․pamneuroncraft․jobapplicationtracker Pro")
+                val hasPremium = customerInfo.entitlements.active.containsKey(
+                    "com․pamneuroncraft․jobapplicationtracker Pro"
+                )
                 _isPremium.value = hasPremium || appConfig.isDebug
                 localSettings.isPremium = hasPremium
                 continuation.resume(Result.success(Unit))

@@ -8,11 +8,11 @@ import com.pamneuroncraft.jobapplicationtracker.data.local.LocalSettings
 import com.pamneuroncraft.jobapplicationtracker.domain.model.AppCurrency
 import com.pamneuroncraft.jobapplicationtracker.domain.model.JobApplication
 import com.pamneuroncraft.jobapplicationtracker.domain.model.ReminderDuration
-import com.pamneuroncraft.jobapplicationtracker.domain.usecase.JobUseCases
 import com.pamneuroncraft.jobapplicationtracker.domain.repository.NotificationService
+import com.pamneuroncraft.jobapplicationtracker.domain.usecase.JobUseCases
+import kotlin.time.Instant
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
-import kotlin.time.Instant
 
 class JobDetailViewModel(
     private val jobUseCases: JobUseCases,
@@ -54,4 +54,3 @@ class JobDetailViewModel(
         }
     }
 }
-

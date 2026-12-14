@@ -2,11 +2,11 @@ package com.pamneuroncraft.jobapplicationtracker.domain.repository
 
 import android.content.Context
 import android.content.ContextWrapper
-import android.content.Intent
 import android.util.Base64
 import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.result.ActivityResultLauncher
+import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
@@ -14,20 +14,22 @@ import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.credentials.exceptions.GetCredentialException
 import androidx.credentials.exceptions.NoCredentialException
-import com.google.android.gms.auth.api.signin.GoogleSignIn
-import com.google.android.gms.auth.api.signin.GoogleSignInOptions
-import com.google.android.gms.common.api.ApiException
+import com.google.android.gms.auth.api.identity.AuthorizationRequest
+import com.google.android.gms.auth.api.identity.Identity
 import com.google.android.gms.common.api.Scope
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.pamneuroncraft.jobapplicationtracker.AppConfig
-import kotlinx.coroutines.suspendCancellableCoroutine
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.inject
 import java.security.SecureRandom
 import kotlin.coroutines.resume
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.tasks.await
+import org.koin.core.component.KoinComponent
+import org.koin.core.component.inject
 
-class AndroidSocialAuthManager : SocialAuthManager, KoinComponent {
+class AndroidSocialAuthManager :
+    SocialAuthManager,
+    KoinComponent {
     private val appConfig: AppConfig by inject()
     override val isAppleSignInSupported: Boolean = false
 
@@ -117,45 +119,49 @@ class AndroidSocialAuthManager : SocialAuthManager, KoinComponent {
         }
     }
 
-    override suspend fun signInWithApple(activityContext: Any?): SocialAuthResult? {
-        return null
-    }
+    override suspend fun signInWithApple(activityContext: Any?): SocialAuthResult? = null
 
-    override suspend fun requestEmailScope(provider: com.pamneuroncraft.jobapplicationtracker.domain.model.EmailProvider, activityContext: Any?): Boolean {
+    override suspend fun requestEmailScope(
+        provider: com.pamneuroncraft.jobapplicationtracker.domain.model.EmailProvider,
+        activityContext: Any?
+    ): Boolean {
         if (provider != com.pamneuroncraft.jobapplicationtracker.domain.model.EmailProvider.GMAIL) return false
-        
+
         val context = activityContext as? Context ?: return false
         val activity = findActivity(context) ?: return false
-        
-        val gmailScope = "https://www.googleapis.com/auth/gmail.readonly"
-        val scope = Scope(gmailScope)
-        
-        val existingAccount = GoogleSignIn.getLastSignedInAccount(activity)
-        if (existingAccount != null && GoogleSignIn.hasPermissions(existingAccount, scope)) {
-            return true
-        }
 
-        val gso = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
-            .requestEmail()
-            .requestScopes(scope)
-            .requestIdToken(appConfig.googleWebClientId)
+        val gmailScope = "https://www.googleapis.com/auth/gmail.readonly"
+        val authRequest = AuthorizationRequest.builder()
+            .setRequestedScopes(listOf(Scope(gmailScope)))
             .build()
 
-        val client = GoogleSignIn.getClient(activity, gso)
+        val authClient = Identity.getAuthorizationClient(activity)
+        val initialResult = try {
+            authClient.authorize(authRequest).await()
+        } catch (e: Exception) {
+            Log.e("SocialAuth", "Failed to start Gmail scope authorization: ${e.message}", e)
+            return false
+        }
+
+        if (!initialResult.hasResolution()) {
+            return !initialResult.accessToken.isNullOrBlank()
+        }
+
+        val pendingIntent = initialResult.pendingIntent ?: return false
 
         return suspendCancellableCoroutine { continuation ->
             val key = "gmail_scope_request_${System.currentTimeMillis()}"
-            var launcher: ActivityResultLauncher<Intent>? = null
+            var launcher: ActivityResultLauncher<IntentSenderRequest>? = null
 
             try {
                 launcher = activity.activityResultRegistry.register(
                     key,
-                    ActivityResultContracts.StartActivityForResult()
+                    ActivityResultContracts.StartIntentSenderForResult()
                 ) { result ->
                     try {
-                        val task = GoogleSignIn.getSignedInAccountFromIntent(result.data)
-                        val account = task.getResult(ApiException::class.java)
-                        val hasScope = account != null && GoogleSignIn.hasPermissions(account, scope)
+                        val resolved = authClient.getAuthorizationResultFromIntent(result.data)
+                        val hasScope = !resolved.accessToken.isNullOrBlank() ||
+                            resolved.grantedScopes.contains(gmailScope)
                         if (continuation.isActive) {
                             continuation.resume(hasScope)
                         }
@@ -177,9 +183,10 @@ class AndroidSocialAuthManager : SocialAuthManager, KoinComponent {
                     } catch (_: Exception) {}
                 }
 
-                launcher.launch(client.signInIntent)
+                val intentSenderRequest = IntentSenderRequest.Builder(pendingIntent.intentSender).build()
+                launcher.launch(intentSenderRequest)
             } catch (e: Exception) {
-                Log.e("SocialAuth", "Failed to launch Google Sign-In intent for email scope", e)
+                Log.e("SocialAuth", "Failed to launch Gmail authorization intent", e)
                 try {
                     launcher?.unregister()
                 } catch (_: Exception) {}

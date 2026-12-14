@@ -8,8 +8,8 @@ import dev.gitlive.firebase.firestore.firestore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.withContext
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 
 class FirebaseCloudBackupService : CloudBackupService {
     private val auth = Firebase.auth
@@ -21,12 +21,12 @@ class FirebaseCloudBackupService : CloudBackupService {
     override suspend fun backup(json: String) = withContext(Dispatchers.IO) {
         val uid = auth.currentUser?.uid ?: return@withContext
         val jobs = Json.decodeFromString<List<JobApplication>>(json)
-        
+
         val userJobsCollection = firestore.collection("users").document(uid).collection("jobs")
-        
+
         // Split jobs into chunks of 500 (Firestore batch limit)
         val chunks = jobs.chunked(500)
-        
+
         chunks.forEach { chunk ->
             val batch = firestore.batch()
             chunk.forEach { job ->
@@ -37,7 +37,7 @@ class FirebaseCloudBackupService : CloudBackupService {
                     batch.set(doc, JobApplication.serializer(), job)
                 }
             }
-            
+
             try {
                 batch.commit()
             } catch (e: Exception) {
@@ -53,11 +53,11 @@ class FirebaseCloudBackupService : CloudBackupService {
     override suspend fun restore(): String? = withContext(Dispatchers.IO) {
         val uid = auth.currentUser?.uid ?: return@withContext null
         val userJobsCollection = firestore.collection("users").document(uid).collection("jobs")
-        
+
         try {
             val snapshot = userJobsCollection.get()
             val jobs = snapshot.documents.map { it.data(JobApplication.serializer()) }
-            
+
             if (jobs.isNotEmpty()) Json.encodeToString(jobs) else null
         } catch (e: Exception) {
             println("FirebaseCloudBackupService: Restore failed: ${e.message}")
@@ -69,11 +69,11 @@ class FirebaseCloudBackupService : CloudBackupService {
     override suspend fun deleteAllUserData(): Result<Unit> = withContext(Dispatchers.IO) {
         val uid = auth.currentUser?.uid ?: return@withContext Result.failure(Exception("Not signed in"))
         val userJobsCollection = firestore.collection("users").document(uid).collection("jobs")
-        
+
         try {
             val snapshot = userJobsCollection.get()
             val chunks = snapshot.documents.chunked(500)
-            
+
             chunks.forEach { chunk ->
                 val batch = firestore.batch()
                 chunk.forEach { doc ->
@@ -81,10 +81,10 @@ class FirebaseCloudBackupService : CloudBackupService {
                 }
                 batch.commit()
             }
-            
+
             // Also delete the user document itself
             firestore.collection("users").document(uid).delete()
-            
+
             Result.success(Unit)
         } catch (e: Exception) {
             println("FirebaseCloudBackupService: Delete all data failed: ${e.message}")

@@ -4,7 +4,7 @@ import kotlinx.coroutines.flow.StateFlow
 
 interface BillingManager {
     val isPremium: StateFlow<Boolean>
-    
+
     suspend fun initialize()
     suspend fun logIn(uid: String)
     suspend fun logOut()

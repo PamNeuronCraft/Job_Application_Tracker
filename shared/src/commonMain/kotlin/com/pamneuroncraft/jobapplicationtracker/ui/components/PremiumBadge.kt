@@ -19,9 +19,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 @Composable
-fun PremiumBadge(
-    modifier: Modifier = Modifier
-) {
+fun PremiumBadge(modifier: Modifier = Modifier) {
     Row(
         modifier = modifier
             .clip(RoundedCornerShape(4.dp))
@@ -51,9 +49,7 @@ fun PremiumBadge(
 }
 
 @Composable
-fun PremiumIcon(
-    modifier: Modifier = Modifier
-) {
+fun PremiumIcon(modifier: Modifier = Modifier) {
     Icon(
         imageVector = Icons.Default.AutoAwesome,
         contentDescription = "Premium Feature",

@@ -6,15 +6,17 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.pamneuroncraft.jobapplicationtracker.data.local.LocalSettings
 import com.pamneuroncraft.jobapplicationtracker.domain.model.AppCurrency
+import com.pamneuroncraft.jobapplicationtracker.domain.model.CompensationType
 import com.pamneuroncraft.jobapplicationtracker.domain.model.JobApplication
 import com.pamneuroncraft.jobapplicationtracker.domain.model.JobStatus
 import com.pamneuroncraft.jobapplicationtracker.domain.model.JobType
+import com.pamneuroncraft.jobapplicationtracker.domain.model.ReminderDuration
 import com.pamneuroncraft.jobapplicationtracker.domain.repository.NotificationService
 import com.pamneuroncraft.jobapplicationtracker.domain.usecase.JobUseCases
 import com.pamneuroncraft.jobapplicationtracker.util.AnalyticsHelper
+import kotlin.time.Instant
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
-import kotlin.time.Instant
 
 class JobAddEditViewModel(
     private val jobUseCases: JobUseCases,
@@ -38,8 +40,8 @@ class JobAddEditViewModel(
     private val _compensationAmount = mutableStateOf("")
     val compensationAmount: State<String> = _compensationAmount
 
-    private val _compensationType = mutableStateOf(com.pamneuroncraft.jobapplicationtracker.domain.model.CompensationType.ANNUAL)
-    val compensationType: State<com.pamneuroncraft.jobapplicationtracker.domain.model.CompensationType> = _compensationType
+    private val _compensationType = mutableStateOf(CompensationType.ANNUAL)
+    val compensationType: State<CompensationType> = _compensationType
 
     val preferredCurrency: StateFlow<AppCurrency> = localSettings.preferredCurrencyFlow
 
@@ -49,8 +51,8 @@ class JobAddEditViewModel(
     private val _interviewDate = mutableStateOf<Instant?>(null)
     val interviewDate: State<Instant?> = _interviewDate
 
-    private val _reminderDuration = mutableStateOf<com.pamneuroncraft.jobapplicationtracker.domain.model.ReminderDuration?>(null)
-    val reminderDuration: State<com.pamneuroncraft.jobapplicationtracker.domain.model.ReminderDuration?> = _reminderDuration
+    private val _reminderDuration = mutableStateOf<ReminderDuration?>(null)
+    val reminderDuration: State<ReminderDuration?> = _reminderDuration
 
     private val _isAutoExtracting = mutableStateOf(false)
     val isAutoExtracting: State<Boolean> = _isAutoExtracting
@@ -66,22 +68,22 @@ class JobAddEditViewModel(
             val initial = loadedJob
             return if (initial != null) {
                 _jobName.value != initial.jobName ||
-                _companyName.value != initial.companyName ||
-                _description.value != initial.description ||
-                _jobType.value != initial.jobType ||
-                _compensationAmount.value != (initial.compensationAmount?.toString() ?: "") ||
-                _compensationType.value != initial.compensationType ||
-                _status.value != initial.status ||
-                _interviewDate.value != initial.interviewDate ||
-                _reminderDuration.value != initial.reminderDuration
+                    _companyName.value != initial.companyName ||
+                    _description.value != initial.description ||
+                    _jobType.value != initial.jobType ||
+                    _compensationAmount.value != (initial.compensationAmount?.toString() ?: "") ||
+                    _compensationType.value != initial.compensationType ||
+                    _status.value != initial.status ||
+                    _interviewDate.value != initial.interviewDate ||
+                    _reminderDuration.value != initial.reminderDuration
             } else {
                 _jobName.value.isNotBlank() ||
-                _companyName.value.isNotBlank() ||
-                _description.value.isNotBlank() ||
-                _compensationAmount.value.isNotBlank() ||
-                _status.value != JobStatus.APPLIED ||
-                _interviewDate.value != null ||
-                _reminderDuration.value != null
+                    _companyName.value.isNotBlank() ||
+                    _description.value.isNotBlank() ||
+                    _compensationAmount.value.isNotBlank() ||
+                    _status.value != JobStatus.APPLIED ||
+                    _interviewDate.value != null ||
+                    _reminderDuration.value != null
             }
         }
 
@@ -117,7 +119,7 @@ class JobAddEditViewModel(
             _description.value = ""
             _jobType.value = JobType.REMOTE
             _compensationAmount.value = ""
-            _compensationType.value = com.pamneuroncraft.jobapplicationtracker.domain.model.CompensationType.ANNUAL
+            _compensationType.value = CompensationType.ANNUAL
             _status.value = JobStatus.APPLIED
             _interviewDate.value = null
             _reminderDuration.value = null
@@ -141,7 +143,8 @@ class JobAddEditViewModel(
                         extracted.description?.let { _description.value = it }
                         extracted.compensation?.let { parseCompensation(it) }
                     } catch (e: Exception) {
-                        _extractionError.value = "Unable to auto-extract details from this link. Please fill in the details manually."
+                        _extractionError.value =
+                            "Unable to auto-extract details from this link. Please fill in the details manually."
                         analyticsHelper.logNonFatal(e)
                     } finally {
                         _isAutoExtracting.value = false
@@ -151,28 +154,38 @@ class JobAddEditViewModel(
         }
     }
 
-    fun onJobNameChange(value: String) { _jobName.value = value }
-    fun onCompanyNameChange(value: String) { _companyName.value = value }
-    fun onDescriptionChange(value: String) { _description.value = value }
-    fun onJobTypeChange(value: JobType) { _jobType.value = value }
-    fun onCompensationAmountChange(value: String) { 
+    fun onJobNameChange(value: String) {
+        _jobName.value = value
+    }
+    fun onCompanyNameChange(value: String) {
+        _companyName.value = value
+    }
+    fun onDescriptionChange(value: String) {
+        _description.value = value
+    }
+    fun onJobTypeChange(value: JobType) {
+        _jobType.value = value
+    }
+    fun onCompensationAmountChange(value: String) {
         // Only allow numeric input (and decimal point)
         if (value.isEmpty() || value.toDoubleOrNull() != null || value.endsWith(".")) {
             _compensationAmount.value = value
         }
     }
-    fun onCompensationTypeChange(value: com.pamneuroncraft.jobapplicationtracker.domain.model.CompensationType) { 
-        _compensationType.value = value 
+    fun onCompensationTypeChange(value: CompensationType) {
+        _compensationType.value = value
     }
-    fun onStatusChange(value: JobStatus) { _status.value = value }
-    fun onInterviewDateChange(value: Instant?) { 
-        _interviewDate.value = value 
+    fun onStatusChange(value: JobStatus) {
+        _status.value = value
+    }
+    fun onInterviewDateChange(value: Instant?) {
+        _interviewDate.value = value
         if (value == null) {
             _reminderDuration.value = null
         }
     }
-    
-    fun onReminderDurationChange(value: com.pamneuroncraft.jobapplicationtracker.domain.model.ReminderDuration?) {
+
+    fun onReminderDurationChange(value: ReminderDuration?) {
         _reminderDuration.value = value
     }
 
@@ -229,11 +242,11 @@ class JobAddEditViewModel(
 
     private fun parseCompensation(value: String) {
         println("JobAddEditViewModel: Parsing compensation from value: $value")
-        
+
         // Try to extract a number or a range
         val numberRegex = """(\d+([.,]\d+)?)""".toRegex()
         val matches = numberRegex.findAll(value).toList()
-        
+
         if (matches.size >= 2) {
             // Likely a range, calculate the average
             val val1 = matches[0].value.replace(",", ".").toDoubleOrNull() ?: 0.0
@@ -246,11 +259,12 @@ class JobAddEditViewModel(
 
         // Try to determine type
         val lowerValue = value.lowercase()
-        if (lowerValue.contains("hour") || lowerValue.contains("/hr") || lowerValue.contains("/ hr") || lowerValue.contains("hrly")) {
-            _compensationType.value = com.pamneuroncraft.jobapplicationtracker.domain.model.CompensationType.HOURLY
+        if (lowerValue.contains("hour") || lowerValue.contains("/hr") || lowerValue.contains("/ hr") ||
+            lowerValue.contains("hrly")
+        ) {
+            _compensationType.value = CompensationType.HOURLY
         } else {
-            _compensationType.value = com.pamneuroncraft.jobapplicationtracker.domain.model.CompensationType.ANNUAL
+            _compensationType.value = CompensationType.ANNUAL
         }
     }
 }
-

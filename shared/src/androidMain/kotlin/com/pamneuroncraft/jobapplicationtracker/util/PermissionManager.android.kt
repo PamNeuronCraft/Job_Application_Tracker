@@ -15,18 +15,18 @@ import androidx.core.content.ContextCompat
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 
-class AndroidPermissionManager : PermissionManager, KoinComponent {
+class AndroidPermissionManager :
+    PermissionManager,
+    KoinComponent {
     private val context: Context by inject()
 
-    override fun checkPermission(permission: Permission): PermissionState {
-        return when (permission) {
-            Permission.NOTIFICATIONS -> {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                    val status = ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS)
-                    if (status == PackageManager.PERMISSION_GRANTED) PermissionState.GRANTED else PermissionState.DENIED
-                } else {
-                    PermissionState.GRANTED
-                }
+    override fun checkPermission(permission: Permission): PermissionState = when (permission) {
+        Permission.NOTIFICATIONS -> {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                val status = ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS)
+                if (status == PackageManager.PERMISSION_GRANTED) PermissionState.GRANTED else PermissionState.DENIED
+            } else {
+                PermissionState.GRANTED
             }
         }
     }
@@ -40,10 +40,7 @@ class AndroidPermissionManager : PermissionManager, KoinComponent {
     }
 
     @Composable
-    override fun RequestPermission(
-        permission: Permission,
-        onResult: (Boolean) -> Unit
-    ) {
+    override fun RequestPermission(permission: Permission, onResult: (Boolean) -> Unit) {
         val androidPermission = when (permission) {
             Permission.NOTIFICATIONS -> {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {

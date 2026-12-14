@@ -12,16 +12,15 @@ import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 
 @Composable
-actual fun rememberPlatformColorScheme(
-    darkTheme: Boolean,
-    dynamicColor: Boolean
-): ColorScheme {
+actual fun rememberPlatformColorScheme(darkTheme: Boolean, dynamicColor: Boolean): ColorScheme {
     val context = LocalContext.current
     return when {
         dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         }
+
         darkTheme -> DarkColorScheme
+
         else -> LightColorScheme
     }
 }

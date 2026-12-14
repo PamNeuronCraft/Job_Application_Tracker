@@ -10,16 +10,15 @@ import com.pamneuroncraft.jobapplicationtracker.domain.model.JobApplication
 import com.pamneuroncraft.jobapplicationtracker.domain.repository.AuthService
 import com.pamneuroncraft.jobapplicationtracker.domain.repository.CloudBackupService
 import com.pamneuroncraft.jobapplicationtracker.domain.repository.JobRepository
+import kotlin.time.Clock
 import kotlinx.coroutines.flow.first
 import kotlinx.serialization.json.Json
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
-import kotlin.time.Clock
 
-class SyncWorker(
-    context: Context,
-    workerParams: WorkerParameters
-) : CoroutineWorker(context, workerParams), KoinComponent {
+class SyncWorker(context: Context, workerParams: WorkerParameters) :
+    CoroutineWorker(context, workerParams),
+    KoinComponent {
 
     private val jobRepository: JobRepository by inject()
     private val authService: AuthService by inject()
@@ -27,8 +26,8 @@ class SyncWorker(
     private val appConfig: AppConfig by inject()
     private val analyticsHelper: AnalyticsHelper by inject()
 
-    private val json = Json { 
-        ignoreUnknownKeys = true 
+    private val json = Json {
+        ignoreUnknownKeys = true
         coerceInputValues = true
     }
 
@@ -75,11 +74,11 @@ class SyncWorker(
             // 2. Push Phase: Upload local changes
             Log.e("SyncWorker", "Push phase starting...")
             val unsyncedJobs = jobRepository.getUnsyncedJobs(uid)
-            
+
             if (unsyncedJobs.isNotEmpty()) {
                 val diffJson = json.encodeToString(unsyncedJobs)
                 cloudBackupService.backup(diffJson)
-                
+
                 val timestamp = Clock.System.now().toEpochMilliseconds()
                 jobRepository.markAsSynced(unsyncedJobs.map { it.id }, timestamp)
                 Log.e("SyncWorker", "Push phase completed: ${unsyncedJobs.size} jobs uploaded")
@@ -88,14 +87,14 @@ class SyncWorker(
             }
 
             jobRepository.cleanupDeletedJobs(uid)
-            
+
             Log.e("SyncWorker", "Full sync completed successfully")
             Result.success()
         } catch (e: Exception) {
             Log.e("SyncWorker", "Sync failed: ${e.message}", e)
             analyticsHelper.logNonFatal(e)
             analyticsHelper.logEvent("sync_failed", mapOf("error" to (e.message ?: "unknown")))
-            
+
             if (runAttemptCount < 3) {
                 Result.retry()
             } else {

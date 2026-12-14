@@ -10,6 +10,4 @@ class IosAppUpdateManager : AppUpdateManager {
 }
 
 @Composable
-actual fun rememberAppUpdateManager(): AppUpdateManager {
-    return remember { IosAppUpdateManager() }
-}
+actual fun rememberAppUpdateManager(): AppUpdateManager = remember { IosAppUpdateManager() }

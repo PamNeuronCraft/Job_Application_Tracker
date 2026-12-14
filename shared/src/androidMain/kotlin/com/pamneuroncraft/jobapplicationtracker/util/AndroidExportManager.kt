@@ -6,9 +6,7 @@ import androidx.core.content.FileProvider
 import com.pamneuroncraft.jobapplicationtracker.domain.repository.ExportManager
 import java.io.File
 
-class AndroidExportManager(
-    private val context: Context
-) : ExportManager {
+class AndroidExportManager(private val context: Context) : ExportManager {
     override fun shareCsv(content: String, fileName: String) {
         val cacheDir = context.cacheDir
         val file = File(cacheDir, fileName)
@@ -29,7 +27,7 @@ class AndroidExportManager(
         val shareIntent = Intent.createChooser(intent, "Export Jobs CSV").apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
-        
+
         context.startActivity(shareIntent)
     }
 }

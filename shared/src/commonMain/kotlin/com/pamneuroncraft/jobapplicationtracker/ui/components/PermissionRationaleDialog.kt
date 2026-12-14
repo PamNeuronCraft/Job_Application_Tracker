@@ -2,16 +2,13 @@ package com.pamneuroncraft.jobapplicationtracker.ui.components
 
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import com.pamneuroncraft.jobapplicationtracker.util.PermissionManager
-import org.koin.compose.koinInject
-import org.jetbrains.compose.resources.stringResource
 import com.pamneuroncraft.jobapplicationtracker.shared.*
+import com.pamneuroncraft.jobapplicationtracker.util.PermissionManager
+import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
 
 @Composable
-fun PermissionRationaleDialog(
-    onDismiss: () -> Unit,
-    permissionManager: PermissionManager = koinInject()
-) {
+fun PermissionRationaleDialog(onDismiss: () -> Unit, permissionManager: PermissionManager = koinInject()) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.permission_required_title)) },

@@ -72,7 +72,7 @@ fun JobListScreen(
     val isRefreshing by viewModel.isRefreshing.collectAsState()
     val isPremium by billingManager.isPremium.collectAsState()
     val reviewManager = rememberInAppReviewManager()
-    
+
     LaunchedEffect(Unit) {
         viewModel.shouldRequestReview.collect {
             reviewManager.requestReview()
@@ -81,8 +81,8 @@ fun JobListScreen(
 
     var showAddOptions by remember { mutableStateOf(false) }
     var showImportDialog by remember { mutableStateOf(false) }
-    var paidFeatureToShow by remember { 
-        mutableStateOf(if (showPremiumShareRationale) PaidFeatureType.AI_IMPORT else null) 
+    var paidFeatureToShow by remember {
+        mutableStateOf(if (showPremiumShareRationale) PaidFeatureType.AI_IMPORT else null)
     }
 
     JobListContent(
@@ -155,7 +155,7 @@ fun JobListScreen(
     if (showImportDialog) {
         ImportFromUrlDialog(
             viewModel = importViewModel,
-            onDismiss = { 
+            onDismiss = {
                 showImportDialog = false
                 importViewModel.resetState()
             },
@@ -238,16 +238,19 @@ fun ImportFromUrlDialog(
                         Text(stringResource(Res.string.extract))
                     }
                 }
+
                 is ImportViewModel.ImportState.Error -> {
                     Button(onClick = onProceedManually) {
                         Text(stringResource(Res.string.enter_manually))
                     }
                 }
+
                 is ImportViewModel.ImportState.Success -> {
                     LaunchedEffect(state) {
                         onImportSuccess((state as ImportViewModel.ImportState.Success).job)
                     }
                 }
+
                 else -> {}
             }
         },
@@ -355,6 +358,7 @@ fun JobListContent(
                                     }
                                 }
                             }
+
                             is LoadState.Error -> {
                                 item {
                                     Text(
@@ -364,6 +368,7 @@ fun JobListContent(
                                     )
                                 }
                             }
+
                             else -> {}
                         }
                     }
@@ -394,12 +399,7 @@ fun JobListContent(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun JobItem(
-    job: JobApplication,
-    isSelected: Boolean = false,
-    onDelete: () -> Unit,
-    onClick: () -> Unit
-) {
+fun JobItem(job: JobApplication, isSelected: Boolean = false, onDelete: () -> Unit, onClick: () -> Unit) {
     val swipeState = rememberSwipeToDismissBoxState()
 
     SwipeToDismissBox(
@@ -420,8 +420,11 @@ fun JobItem(
                     .fillMaxSize()
                     .background(color)
                     .padding(horizontal = 20.dp),
-                contentAlignment = if (swipeState.dismissDirection == SwipeToDismissBoxValue.StartToEnd) 
-                    Alignment.CenterStart else Alignment.CenterEnd
+                contentAlignment = if (swipeState.dismissDirection == SwipeToDismissBoxValue.StartToEnd) {
+                    Alignment.CenterStart
+                } else {
+                    Alignment.CenterEnd
+                }
             ) {
                 Icon(Icons.Default.Delete, contentDescription = stringResource(Res.string.delete), tint = Color.White)
             }
@@ -429,7 +432,7 @@ fun JobItem(
         content = {
             val containerColor = getJobStatusColor(job.status, isSystemInDarkTheme())
             val borderColor = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent
-            
+
             Card(
                 onClick = onClick,
                 modifier = Modifier.fillMaxWidth(),
@@ -472,10 +475,32 @@ fun JobItem(
 @Composable
 fun JobListScreenPreview() {
     val jobs = flow {
-        emit(PagingData.from(listOf(
-            JobApplication(id = "1", jobName = "Android Developer", companyName = "Google", description = "", jobType = JobType.REMOTE, compensationAmount = 150000.0, compensationType = CompensationType.ANNUAL, status = JobStatus.APPLIED),
-            JobApplication(id = "2", jobName = "Kotlin Engineer", companyName = "JetBrains", description = "", jobType = JobType.HYBRID, compensationAmount = 140000.0, compensationType = CompensationType.ANNUAL, status = JobStatus.INTERVIEW)
-        )))
+        emit(
+            PagingData.from(
+                listOf(
+                    JobApplication(
+                        id = "1",
+                        jobName = "Android Developer",
+                        companyName = "Google",
+                        description = "",
+                        jobType = JobType.REMOTE,
+                        compensationAmount = 150000.0,
+                        compensationType = CompensationType.ANNUAL,
+                        status = JobStatus.APPLIED
+                    ),
+                    JobApplication(
+                        id = "2",
+                        jobName = "Kotlin Engineer",
+                        companyName = "JetBrains",
+                        description = "",
+                        jobType = JobType.HYBRID,
+                        compensationAmount = 140000.0,
+                        compensationType = CompensationType.ANNUAL,
+                        status = JobStatus.INTERVIEW
+                    )
+                )
+            )
+        )
     }.collectAsLazyPagingItems()
 
     JobApplicationTrackerTheme {
@@ -492,5 +517,3 @@ fun JobListScreenPreview() {
         )
     }
 }
-
-

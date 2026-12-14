@@ -32,11 +32,11 @@ import androidx.compose.material3.contentColorFor
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -53,9 +53,9 @@ import com.pamneuroncraft.jobapplicationtracker.ui.theme.getJobStatusColor
 import com.pamneuroncraft.jobapplicationtracker.ui.util.CurrencyFormatter
 import com.pamneuroncraft.jobapplicationtracker.ui.util.DateFormatter
 import com.pamneuroncraft.jobapplicationtracker.ui.viewmodel.JobDetailViewModel
+import kotlin.time.Instant
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
-import kotlin.time.Instant
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -72,7 +72,7 @@ fun JobDetailScreen(
 
     val job by viewModel.job
     val preferredCurrency by viewModel.preferredCurrency.collectAsState()
-    
+
     JobDetailContent(
         job = job,
         preferredCurrency = preferredCurrency,
@@ -108,7 +108,10 @@ fun JobDetailContent(
                 navigationIcon = {
                     if (!isPane) {
                         IconButton(onClick = onBack) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.back))
+                            Icon(
+                                Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = stringResource(Res.string.back)
+                            )
                         }
                     }
                 },
@@ -147,16 +150,25 @@ fun JobDetailContent(
                     DetailItem(label = stringResource(Res.string.label_job_name), value = currentJob.jobName)
                     DetailItem(label = stringResource(Res.string.label_company_name), value = currentJob.companyName)
                     DetailItem(label = stringResource(Res.string.label_description), value = currentJob.description)
-                    DetailItem(label = stringResource(Res.string.label_job_type), value = stringResource(currentJob.jobType.labelRes))
                     DetailItem(
-                        label = stringResource(Res.string.label_compensation), 
+                        label = stringResource(Res.string.label_job_type),
+                        value = stringResource(currentJob.jobType.labelRes)
+                    )
+                    DetailItem(
+                        label = stringResource(Res.string.label_compensation),
                         value = currentJob.compensationAmount?.let { amount ->
                             val formatted = CurrencyFormatter.format(amount, preferredCurrency)
                             "$formatted / ${if (currentJob.compensationType == com.pamneuroncraft.jobapplicationtracker.domain.model.CompensationType.HOURLY) "hr" else "yr"}"
                         } ?: stringResource(Res.string.not_set)
                     )
-                    DetailItem(label = stringResource(Res.string.label_status), value = stringResource(currentJob.status.labelRes))
-                    DetailItem(label = stringResource(Res.string.label_date_added), value = DateFormatter.format(currentJob.dateAdded, "MMM dd, yyyy"))
+                    DetailItem(
+                        label = stringResource(Res.string.label_status),
+                        value = stringResource(currentJob.status.labelRes)
+                    )
+                    DetailItem(
+                        label = stringResource(Res.string.label_date_added),
+                        value = DateFormatter.format(currentJob.dateAdded, "MMM dd, yyyy")
+                    )
 
                     if (currentJob.status == JobStatus.INTERVIEW) {
                         HorizontalDivider(color = LocalContentColor.current.copy(alpha = 0.2f))
@@ -168,7 +180,9 @@ fun JobDetailContent(
                         )
                         DetailItem(
                             label = stringResource(Res.string.label_reminder),
-                            value = currentJob.reminderDuration?.let { stringResource(it.labelRes) } ?: stringResource(Res.string.no_reminder_set)
+                            value =
+                                currentJob.reminderDuration?.let { stringResource(it.labelRes) }
+                                    ?: stringResource(Res.string.no_reminder_set)
                         )
                     }
 
@@ -179,9 +193,12 @@ fun JobDetailContent(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Column {
-                            Text(stringResource(Res.string.quick_action_set_interview), style = MaterialTheme.typography.labelMedium)
                             Text(
-                                text = currentJob.interviewDate?.let { 
+                                stringResource(Res.string.quick_action_set_interview),
+                                style = MaterialTheme.typography.labelMedium
+                            )
+                            Text(
+                                text = currentJob.interviewDate?.let {
                                     DateFormatter.format(it, "MMM dd, yyyy")
                                 } ?: stringResource(Res.string.not_set),
                                 style = MaterialTheme.typography.bodyLarge,
@@ -235,7 +252,7 @@ fun JobDetailScreenPreview() {
                 jobType = JobType.REMOTE,
                 compensationAmount = 150000.0,
                 compensationType = com.pamneuroncraft.jobapplicationtracker.domain.model.CompensationType.ANNUAL,
-                status = JobStatus.INTERVIEW,
+                status = JobStatus.INTERVIEW
             ),
             preferredCurrency = AppCurrency.USD,
             onBack = {},
@@ -250,16 +267,14 @@ fun JobDetailScreenPreview() {
 fun DetailItem(label: String, value: String) {
     Column {
         Text(
-            text = label, 
-            style = MaterialTheme.typography.labelMedium, 
+            text = label,
+            style = MaterialTheme.typography.labelMedium,
             color = LocalContentColor.current.copy(alpha = 0.8f)
         )
         Text(
-            text = value, 
-            style = MaterialTheme.typography.bodyLarge, 
+            text = value,
+            style = MaterialTheme.typography.bodyLarge,
             fontWeight = FontWeight.Medium
         )
     }
 }
-
-

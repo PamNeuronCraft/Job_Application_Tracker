@@ -14,6 +14,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -29,18 +30,16 @@ import com.pamneuroncraft.jobapplicationtracker.AppConfig
 import com.pamneuroncraft.jobapplicationtracker.domain.model.AppCurrency
 import com.pamneuroncraft.jobapplicationtracker.domain.model.JobAnalytics
 import com.pamneuroncraft.jobapplicationtracker.domain.model.JobStatus
+import com.pamneuroncraft.jobapplicationtracker.shared.*
 import com.pamneuroncraft.jobapplicationtracker.ui.components.EmptyState
 import com.pamneuroncraft.jobapplicationtracker.ui.components.PaidFeatureDialog
 import com.pamneuroncraft.jobapplicationtracker.ui.theme.getJobStatusColor
 import com.pamneuroncraft.jobapplicationtracker.ui.util.CurrencyFormatter
 import com.pamneuroncraft.jobapplicationtracker.ui.viewmodel.SummaryViewModel
+import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
-import org.jetbrains.compose.resources.stringResource
-import com.pamneuroncraft.jobapplicationtracker.shared.*
-import kotlinx.coroutines.launch
-
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -70,7 +69,7 @@ fun SummaryScreen(
     val preferredCurrency by viewModel.preferredCurrency.collectAsState()
     val scope = rememberCoroutineScope()
     val pagerState = rememberPagerState { 4 }
-    
+
     val tabs = listOf(
         stringResource(Res.string.tab_overview),
         stringResource(Res.string.tab_financials),
@@ -85,7 +84,10 @@ fun SummaryScreen(
                 navigationIcon = {
                     if (onBack != null) {
                         IconButton(onClick = onBack) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.back))
+                            Icon(
+                                Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = stringResource(Res.string.back)
+                            )
                         }
                     }
                 }
@@ -117,12 +119,12 @@ fun SummaryScreen(
                         tabs.forEachIndexed { index, title ->
                             Tab(
                                 selected = pagerState.currentPage == index,
-                                onClick = { 
-                                    scope.launch { 
-                                        pagerState.animateScrollToPage(index) 
-                                    } 
+                                onClick = {
+                                    scope.launch {
+                                        pagerState.animateScrollToPage(index)
+                                    }
                                 },
-                                text = { 
+                                text = {
                                     Text(
                                         text = title,
                                         style = MaterialTheme.typography.labelLarge,
@@ -186,7 +188,7 @@ fun SummaryScreen(
 @Composable
 fun SummaryOverviewTab(analytics: JobAnalytics) {
     val isDark = isSystemInDarkTheme()
-    
+
     Text(
         text = stringResource(Res.string.status_breakdown),
         style = MaterialTheme.typography.titleLarge,
@@ -304,7 +306,10 @@ fun SummaryFinancialsTab(analytics: JobAnalytics, preferredCurrency: AppCurrency
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         RatioBar(
-            labels = listOf(stringResource(Res.string.compensation_hourly), stringResource(Res.string.compensation_annual)),
+            labels = listOf(
+                stringResource(Res.string.compensation_hourly),
+                stringResource(Res.string.compensation_annual)
+            ),
             counts = listOf(analytics.hourlyCount, analytics.annualCount),
             colors = listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.secondary)
         )
@@ -333,10 +338,12 @@ fun SummaryTimelineTab(analytics: JobAnalytics) {
                 count = analytics.appsLastWeek
             )
         }
-        
+
         Card(
             modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+            )
         ) {
             Row(
                 modifier = Modifier.padding(16.dp),
@@ -370,7 +377,7 @@ fun SummaryDistributionTab(analytics: JobAnalytics) {
         jobTypes.forEach { type ->
             val count = analytics.jobTypeCounts[type] ?: 0
             val percentage = if (analytics.totalApps > 0) (count.toFloat() / analytics.totalApps) else 0f
-            
+
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text(stringResource(type.labelRes), style = MaterialTheme.typography.bodyMedium)
@@ -400,7 +407,11 @@ fun SummaryDistributionTab(analytics: JobAnalytics) {
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (analytics.topCompanies.isEmpty()) {
-                Text(stringResource(Res.string.no_jobs_found), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+                Text(
+                    stringResource(Res.string.no_jobs_found),
+                    modifier = Modifier.fillMaxWidth(),
+                    textAlign = TextAlign.Center
+                )
             }
             analytics.topCompanies.forEach { (company, count) ->
                 Row(
@@ -488,7 +499,7 @@ fun VelocityCard(modifier: Modifier = Modifier, label: String, count: Int, trend
 fun RatioBar(labels: List<String>, counts: List<Int>, colors: List<Color>) {
     val total = counts.sum().toFloat()
     if (total == 0f) return
-    
+
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(
             modifier = Modifier
@@ -521,10 +532,7 @@ fun RatioBar(labels: List<String>, counts: List<Int>, colors: List<Color>) {
 }
 
 @Composable
-fun DonutChart(
-    statusCounts: Map<JobStatus, Int>,
-    total: Int
-) {
+fun DonutChart(statusCounts: Map<JobStatus, Int>, total: Int) {
     val isDark = isSystemInDarkTheme()
     if (total == 0) {
         Canvas(modifier = Modifier.fillMaxSize().padding(16.dp)) {
@@ -541,7 +549,7 @@ fun DonutChart(
 
     Canvas(modifier = Modifier.fillMaxSize().padding(16.dp)) {
         var startAngle = -90f
-        
+
         JobStatus.entries.forEach { status ->
             val count = statusCounts[status] ?: 0
             if (count > 0) {
@@ -560,12 +568,7 @@ fun DonutChart(
 }
 
 @Composable
-fun SummaryCard(
-    label: String,
-    count: Int,
-    color: Color,
-    modifier: Modifier = Modifier
-) {
+fun SummaryCard(label: String, count: Int, color: Color, modifier: Modifier = Modifier) {
     Card(
         modifier = modifier,
         shape = RoundedCornerShape(16.dp),
@@ -593,7 +596,5 @@ fun SummaryCard(
 }
 
 // Extensions
-fun Double.format(digits: Int) = this.toString().substringBefore(".") + "." + this.toString().substringAfter(".").take(digits)
-
-
-
+fun Double.format(digits: Int) =
+    this.toString().substringBefore(".") + "." + this.toString().substringAfter(".").take(digits)

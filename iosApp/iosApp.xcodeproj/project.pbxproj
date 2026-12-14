@@ -7,31 +7,70 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		13ECE4EE3EE83C356F967994 /* (null) in Frameworks */ = {isa = PBXBuildFile; };
-		39705930306B1BB9000AC097 /* FirebaseAnalytics in Frameworks */ = {isa = PBXBuildFile; productRef = 3970592F306B1BB9000AC097 /* FirebaseAnalytics */; };
-		39705932306B1BB9000AC097 /* FirebaseAnalyticsCore in Frameworks */ = {isa = PBXBuildFile; productRef = 39705931306B1BB9000AC097 /* FirebaseAnalyticsCore */; };
-		39705934306B1BB9000AC097 /* FirebaseAppCheck in Frameworks */ = {isa = PBXBuildFile; productRef = 39705933306B1BB9000AC097 /* FirebaseAppCheck */; };
-		39705936306B1BB9000AC097 /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 39705935306B1BB9000AC097 /* FirebaseAuth */; };
-		39705938306B1BB9000AC097 /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = 39705937306B1BB9000AC097 /* FirebaseCore */; };
-		3970593A306B1BB9000AC097 /* FirebaseCrashlytics in Frameworks */ = {isa = PBXBuildFile; productRef = 39705939306B1BB9000AC097 /* FirebaseCrashlytics */; };
-		3970593C306B1BB9000AC097 /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = 3970593B306B1BB9000AC097 /* FirebaseFirestore */; };
-		3970593E306B1BB9000AC097 /* FirebaseFunctions in Frameworks */ = {isa = PBXBuildFile; productRef = 3970593D306B1BB9000AC097 /* FirebaseFunctions */; };
-		39705940306B1BB9000AC097 /* FirebasePerformance in Frameworks */ = {isa = PBXBuildFile; productRef = 3970593F306B1BB9000AC097 /* FirebasePerformance */; };
-		39705943306B1C23000AC097 /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = 39705942306B1C23000AC097 /* GoogleSignIn */; };
-		39DA187F302989D100E8E63D /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 39DA187E302989D100E8E63D /* GoogleService-Info.plist */; };
+		13ECE4EE3EE83C356F967994 = {
+			isa = PBXBuildFile;
+		};
+		39705930306B1BB9000AC097 = {
+			isa = PBXBuildFile;
+			productRef = 3970592F306B1BB9000AC097;
+		};
+		39705932306B1BB9000AC097 = {
+			isa = PBXBuildFile;
+			productRef = 39705931306B1BB9000AC097;
+		};
+		39705934306B1BB9000AC097 = {
+			isa = PBXBuildFile;
+			productRef = 39705933306B1BB9000AC097;
+		};
+		39705936306B1BB9000AC097 = {
+			isa = PBXBuildFile;
+			productRef = 39705935306B1BB9000AC097;
+		};
+		39705938306B1BB9000AC097 = {
+			isa = PBXBuildFile;
+			productRef = 39705937306B1BB9000AC097;
+		};
+		3970593A306B1BB9000AC097 = {
+			isa = PBXBuildFile;
+			productRef = 39705939306B1BB9000AC097;
+		};
+		3970593C306B1BB9000AC097 = {
+			isa = PBXBuildFile;
+			productRef = 3970593B306B1BB9000AC097;
+		};
+		3970593E306B1BB9000AC097 = {
+			isa = PBXBuildFile;
+			productRef = 3970593D306B1BB9000AC097;
+		};
+		39705940306B1BB9000AC097 = {
+			isa = PBXBuildFile;
+			productRef = 3970593F306B1BB9000AC097;
+		};
+		39705943306B1C23000AC097 = {
+			isa = PBXBuildFile;
+			productRef = 39705942306B1C23000AC097;
+		};
+		39DA187F302989D100E8E63D = {
+			isa = PBXBuildFile;
+			fileRef = 39DA187E302989D100E8E63D;
+		};
+		80110169ABC0850FC7AD09D3 = {
+			isa = PBXBuildFile;
+			productRef = E9280CE3712DE7E0656964E3;
+		};
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
-		3981D607302932D4008BD321 /* PBXContainerItemProxy */ = {
+		3981D607302932D4008BD321 = {
 			isa = PBXContainerItemProxy;
-			containerPortal = 3981D5EF302932D3008BD321 /* Project object */;
+			containerPortal = 3981D5EF302932D3008BD321;
 			proxyType = 1;
 			remoteGlobalIDString = 3981D5F6302932D3008BD321;
 			remoteInfo = iosApp;
 		};
-		3981D611302932D4008BD321 /* PBXContainerItemProxy */ = {
+		3981D611302932D4008BD321 = {
 			isa = PBXContainerItemProxy;
-			containerPortal = 3981D5EF302932D3008BD321 /* Project object */;
+			containerPortal = 3981D5EF302932D3008BD321;
 			proxyType = 1;
 			remoteGlobalIDString = 3981D5F6302932D3008BD321;
 			remoteInfo = iosApp;
@@ -39,37 +78,60 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		3981D5F7302932D3008BD321 /* iosApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = iosApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		3981D606302932D4008BD321 /* iosAppTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = iosAppTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		3981D610302932D4008BD321 /* iosAppUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = iosAppUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		39DA187E302989D100E8E63D /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
+		3981D5F7302932D3008BD321 = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.application;
+			includeInIndex = 0;
+			path = iosApp.app;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		3981D606302932D4008BD321 = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.cfbundle;
+			includeInIndex = 0;
+			path = iosAppTests.xctest;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		3981D610302932D4008BD321 = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.cfbundle;
+			includeInIndex = 0;
+			path = iosAppUITests.xctest;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		39DA187E302989D100E8E63D = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.xml;
+			path = "GoogleService-Info.plist";
+			sourceTree = "<group>";
+		};
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		39DA188130298BF300E8E63D /* Exceptions for "iosApp" folder in "iosApp" target */ = {
+		39DA188130298BF300E8E63D = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Info.plist,
 			);
-			target = 3981D5F6302932D3008BD321 /* iosApp */;
+			target = 3981D5F6302932D3008BD321;
 		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		3981D5F9302932D3008BD321 /* iosApp */ = {
+		3981D5F9302932D3008BD321 = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
-				39DA188130298BF300E8E63D /* Exceptions for "iosApp" folder in "iosApp" target */,
+				39DA188130298BF300E8E63D,
 			);
 			path = iosApp;
 			sourceTree = "<group>";
 		};
-		3981D609302932D4008BD321 /* iosAppTests */ = {
+		3981D609302932D4008BD321 = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = iosAppTests;
 			sourceTree = "<group>";
 		};
-		3981D613302932D4008BD321 /* iosAppUITests */ = {
+		3981D613302932D4008BD321 = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = iosAppUITests;
 			sourceTree = "<group>";
@@ -77,32 +139,33 @@
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
-		3981D5F4302932D3008BD321 /* Frameworks */ = {
+		3981D5F4302932D3008BD321 = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				39705934306B1BB9000AC097 /* FirebaseAppCheck in Frameworks */,
-				39705936306B1BB9000AC097 /* FirebaseAuth in Frameworks */,
-				39705943306B1C23000AC097 /* GoogleSignIn in Frameworks */,
-				39705940306B1BB9000AC097 /* FirebasePerformance in Frameworks */,
-				39705930306B1BB9000AC097 /* FirebaseAnalytics in Frameworks */,
-				3970593E306B1BB9000AC097 /* FirebaseFunctions in Frameworks */,
-				3970593A306B1BB9000AC097 /* FirebaseCrashlytics in Frameworks */,
-				39705932306B1BB9000AC097 /* FirebaseAnalyticsCore in Frameworks */,
-				3970593C306B1BB9000AC097 /* FirebaseFirestore in Frameworks */,
-				39705938306B1BB9000AC097 /* FirebaseCore in Frameworks */,
-				13ECE4EE3EE83C356F967994 /* (null) in Frameworks */,
+				39705934306B1BB9000AC097,
+				39705936306B1BB9000AC097,
+				39705943306B1C23000AC097,
+				39705940306B1BB9000AC097,
+				39705930306B1BB9000AC097,
+				3970593E306B1BB9000AC097,
+				3970593A306B1BB9000AC097,
+				39705932306B1BB9000AC097,
+				3970593C306B1BB9000AC097,
+				39705938306B1BB9000AC097,
+				13ECE4EE3EE83C356F967994,
+				80110169ABC0850FC7AD09D3,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		3981D603302932D4008BD321 /* Frameworks */ = {
+		3981D603302932D4008BD321 = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		3981D60D302932D4008BD321 /* Frameworks */ = {
+		3981D60D302932D4008BD321 = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -115,20 +178,20 @@
 		3981D5EE302932D3008BD321 = {
 			isa = PBXGroup;
 			children = (
-				3981D5F9302932D3008BD321 /* iosApp */,
-				3981D609302932D4008BD321 /* iosAppTests */,
-				3981D613302932D4008BD321 /* iosAppUITests */,
-				3981D5F8302932D3008BD321 /* Products */,
-				39DA187E302989D100E8E63D /* GoogleService-Info.plist */,
+				3981D5F9302932D3008BD321,
+				3981D609302932D4008BD321,
+				3981D613302932D4008BD321,
+				3981D5F8302932D3008BD321,
+				39DA187E302989D100E8E63D,
 			);
 			sourceTree = "<group>";
 		};
-		3981D5F8302932D3008BD321 /* Products */ = {
+		3981D5F8302932D3008BD321 = {
 			isa = PBXGroup;
 			children = (
-				3981D5F7302932D3008BD321 /* iosApp.app */,
-				3981D606302932D4008BD321 /* iosAppTests.xctest */,
-				3981D610302932D4008BD321 /* iosAppUITests.xctest */,
+				3981D5F7302932D3008BD321,
+				3981D606302932D4008BD321,
+				3981D610302932D4008BD321,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -136,85 +199,86 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		3981D5F6302932D3008BD321 /* iosApp */ = {
+		3981D5F6302932D3008BD321 = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 3981D61A302932D4008BD321 /* Build configuration list for PBXNativeTarget "iosApp" */;
+			buildConfigurationList = 3981D61A302932D4008BD321;
 			buildPhases = (
-				7F71A6BE2CE4D21B27148501 /* Compile Kotlin Framework */,
-				3981D5F3302932D3008BD321 /* Sources */,
-				3981D5F4302932D3008BD321 /* Frameworks */,
-				3981D5F5302932D3008BD321 /* Resources */,
+				7F71A6BE2CE4D21B27148501,
+				3981D5F3302932D3008BD321,
+				3981D5F4302932D3008BD321,
+				3981D5F5302932D3008BD321,
 			);
 			buildRules = (
 			);
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
-				3981D5F9302932D3008BD321 /* iosApp */,
+				3981D5F9302932D3008BD321,
 			);
 			name = iosApp;
 			packageProductDependencies = (
-				3970592F306B1BB9000AC097 /* FirebaseAnalytics */,
-				39705931306B1BB9000AC097 /* FirebaseAnalyticsCore */,
-				39705933306B1BB9000AC097 /* FirebaseAppCheck */,
-				39705935306B1BB9000AC097 /* FirebaseAuth */,
-				39705937306B1BB9000AC097 /* FirebaseCore */,
-				39705939306B1BB9000AC097 /* FirebaseCrashlytics */,
-				3970593B306B1BB9000AC097 /* FirebaseFirestore */,
-				3970593D306B1BB9000AC097 /* FirebaseFunctions */,
-				3970593F306B1BB9000AC097 /* FirebasePerformance */,
-				39705942306B1C23000AC097 /* GoogleSignIn */,
+				3970592F306B1BB9000AC097,
+				39705931306B1BB9000AC097,
+				39705933306B1BB9000AC097,
+				39705935306B1BB9000AC097,
+				39705937306B1BB9000AC097,
+				39705939306B1BB9000AC097,
+				3970593B306B1BB9000AC097,
+				3970593D306B1BB9000AC097,
+				3970593F306B1BB9000AC097,
+				39705942306B1C23000AC097,
+				E9280CE3712DE7E0656964E3,
 			);
 			productName = iosApp;
-			productReference = 3981D5F7302932D3008BD321 /* iosApp.app */;
+			productReference = 3981D5F7302932D3008BD321;
 			productType = "com.apple.product-type.application";
 		};
-		3981D605302932D4008BD321 /* iosAppTests */ = {
+		3981D605302932D4008BD321 = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 3981D61D302932D4008BD321 /* Build configuration list for PBXNativeTarget "iosAppTests" */;
+			buildConfigurationList = 3981D61D302932D4008BD321;
 			buildPhases = (
-				3981D602302932D4008BD321 /* Sources */,
-				3981D603302932D4008BD321 /* Frameworks */,
-				3981D604302932D4008BD321 /* Resources */,
+				3981D602302932D4008BD321,
+				3981D603302932D4008BD321,
+				3981D604302932D4008BD321,
 			);
 			buildRules = (
 			);
 			dependencies = (
-				3981D608302932D4008BD321 /* PBXTargetDependency */,
+				3981D608302932D4008BD321,
 			);
 			fileSystemSynchronizedGroups = (
-				3981D609302932D4008BD321 /* iosAppTests */,
+				3981D609302932D4008BD321,
 			);
 			name = iosAppTests;
 			productName = iosAppTests;
-			productReference = 3981D606302932D4008BD321 /* iosAppTests.xctest */;
+			productReference = 3981D606302932D4008BD321;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
-		3981D60F302932D4008BD321 /* iosAppUITests */ = {
+		3981D60F302932D4008BD321 = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 3981D620302932D4008BD321 /* Build configuration list for PBXNativeTarget "iosAppUITests" */;
+			buildConfigurationList = 3981D620302932D4008BD321;
 			buildPhases = (
-				3981D60C302932D4008BD321 /* Sources */,
-				3981D60D302932D4008BD321 /* Frameworks */,
-				3981D60E302932D4008BD321 /* Resources */,
+				3981D60C302932D4008BD321,
+				3981D60D302932D4008BD321,
+				3981D60E302932D4008BD321,
 			);
 			buildRules = (
 			);
 			dependencies = (
-				3981D612302932D4008BD321 /* PBXTargetDependency */,
+				3981D612302932D4008BD321,
 			);
 			fileSystemSynchronizedGroups = (
-				3981D613302932D4008BD321 /* iosAppUITests */,
+				3981D613302932D4008BD321,
 			);
 			name = iosAppUITests;
 			productName = iosAppUITests;
-			productReference = 3981D610302932D4008BD321 /* iosAppUITests.xctest */;
+			productReference = 3981D610302932D4008BD321;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
-		3981D5EF302932D3008BD321 /* Project object */ = {
+		3981D5EF302932D3008BD321 = {
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
@@ -234,7 +298,7 @@
 					};
 				};
 			};
-			buildConfigurationList = 3981D5F2302932D3008BD321 /* Build configuration list for PBXProject "iosApp" */;
+			buildConfigurationList = 3981D5F2302932D3008BD321;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -244,38 +308,39 @@
 			mainGroup = 3981D5EE302932D3008BD321;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
-				3970592E306B1BB9000AC097 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
-				39705941306B1C23000AC097 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */,
+				3970592E306B1BB9000AC097,
+				39705941306B1C23000AC097,
+				AAE3131F8D91E25C82222DA2,
 			);
 			preferredProjectObjectVersion = 77;
-			productRefGroup = 3981D5F8302932D3008BD321 /* Products */;
+			productRefGroup = 3981D5F8302932D3008BD321;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				3981D5F6302932D3008BD321 /* iosApp */,
-				3981D605302932D4008BD321 /* iosAppTests */,
-				3981D60F302932D4008BD321 /* iosAppUITests */,
+				3981D5F6302932D3008BD321,
+				3981D605302932D4008BD321,
+				3981D60F302932D4008BD321,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
-		3981D5F5302932D3008BD321 /* Resources */ = {
+		3981D5F5302932D3008BD321 = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				39DA187F302989D100E8E63D /* GoogleService-Info.plist in Resources */,
+				39DA187F302989D100E8E63D,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		3981D604302932D4008BD321 /* Resources */ = {
+		3981D604302932D4008BD321 = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		3981D60E302932D4008BD321 /* Resources */ = {
+		3981D60E302932D4008BD321 = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -285,7 +350,7 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
-		7F71A6BE2CE4D21B27148501 /* Compile Kotlin Framework */ = {
+		7F71A6BE2CE4D21B27148501 = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -307,21 +372,21 @@
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-		3981D5F3302932D3008BD321 /* Sources */ = {
+		3981D5F3302932D3008BD321 = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		3981D602302932D4008BD321 /* Sources */ = {
+		3981D602302932D4008BD321 = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		3981D60C302932D4008BD321 /* Sources */ = {
+		3981D60C302932D4008BD321 = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -331,20 +396,20 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
-		3981D608302932D4008BD321 /* PBXTargetDependency */ = {
+		3981D608302932D4008BD321 = {
 			isa = PBXTargetDependency;
-			target = 3981D5F6302932D3008BD321 /* iosApp */;
-			targetProxy = 3981D607302932D4008BD321 /* PBXContainerItemProxy */;
+			target = 3981D5F6302932D3008BD321;
+			targetProxy = 3981D607302932D4008BD321;
 		};
-		3981D612302932D4008BD321 /* PBXTargetDependency */ = {
+		3981D612302932D4008BD321 = {
 			isa = PBXTargetDependency;
-			target = 3981D5F6302932D3008BD321 /* iosApp */;
-			targetProxy = 3981D611302932D4008BD321 /* PBXContainerItemProxy */;
+			target = 3981D5F6302932D3008BD321;
+			targetProxy = 3981D611302932D4008BD321;
 		};
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
-		3981D618302932D4008BD321 /* Debug */ = {
+		3981D618302932D4008BD321 = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -408,7 +473,7 @@
 			};
 			name = Debug;
 		};
-		3981D619302932D4008BD321 /* Release */ = {
+		3981D619302932D4008BD321 = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -465,7 +530,7 @@
 			};
 			name = Release;
 		};
-		3981D61B302932D4008BD321 /* Debug */ = {
+		3981D61B302932D4008BD321 = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
@@ -497,7 +562,7 @@
 			};
 			name = Debug;
 		};
-		3981D61C302932D4008BD321 /* Release */ = {
+		3981D61C302932D4008BD321 = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
@@ -529,7 +594,7 @@
 			};
 			name = Release;
 		};
-		3981D61E302932D4008BD321 /* Debug */ = {
+		3981D61E302932D4008BD321 = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
@@ -550,7 +615,7 @@
 			};
 			name = Debug;
 		};
-		3981D61F302932D4008BD321 /* Release */ = {
+		3981D61F302932D4008BD321 = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
@@ -571,7 +636,7 @@
 			};
 			name = Release;
 		};
-		3981D621302932D4008BD321 /* Debug */ = {
+		3981D621302932D4008BD321 = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
@@ -590,7 +655,7 @@
 			};
 			name = Debug;
 		};
-		3981D622302932D4008BD321 /* Release */ = {
+		3981D622302932D4008BD321 = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
@@ -612,46 +677,53 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		3981D5F2302932D3008BD321 /* Build configuration list for PBXProject "iosApp" */ = {
+		3981D5F2302932D3008BD321 = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				3981D618302932D4008BD321 /* Debug */,
-				3981D619302932D4008BD321 /* Release */,
+				3981D618302932D4008BD321,
+				3981D619302932D4008BD321,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		3981D61A302932D4008BD321 /* Build configuration list for PBXNativeTarget "iosApp" */ = {
+		3981D61A302932D4008BD321 = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				3981D61B302932D4008BD321 /* Debug */,
-				3981D61C302932D4008BD321 /* Release */,
+				3981D61B302932D4008BD321,
+				3981D61C302932D4008BD321,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		3981D61D302932D4008BD321 /* Build configuration list for PBXNativeTarget "iosAppTests" */ = {
+		3981D61D302932D4008BD321 = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				3981D61E302932D4008BD321 /* Debug */,
-				3981D61F302932D4008BD321 /* Release */,
+				3981D61E302932D4008BD321,
+				3981D61F302932D4008BD321,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		3981D620302932D4008BD321 /* Build configuration list for PBXNativeTarget "iosAppUITests" */ = {
+		3981D620302932D4008BD321 = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				3981D621302932D4008BD321 /* Debug */,
-				3981D622302932D4008BD321 /* Release */,
+				3981D621302932D4008BD321,
+				3981D622302932D4008BD321,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
 
+/* Begin XCLocalSwiftPackageReference section */
+		AAE3131F8D91E25C82222DA2 = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = KotlinMultiplatformLinkedPackage;
+		};
+/* End XCLocalSwiftPackageReference section */
+
 /* Begin XCRemoteSwiftPackageReference section */
-		3970592E306B1BB9000AC097 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
+		3970592E306B1BB9000AC097 = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/firebase/firebase-ios-sdk";
 			requirement = {
@@ -659,7 +731,7 @@
 				minimumVersion = 12.19.2;
 			};
 		};
-		39705941306B1C23000AC097 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */ = {
+		39705941306B1C23000AC097 = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/google/GoogleSignIn-iOS";
 			requirement = {
@@ -670,57 +742,61 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		3970592F306B1BB9000AC097 /* FirebaseAnalytics */ = {
+		3970592F306B1BB9000AC097 = {
 			isa = XCSwiftPackageProductDependency;
-			package = 3970592E306B1BB9000AC097 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			package = 3970592E306B1BB9000AC097;
 			productName = FirebaseAnalytics;
 		};
-		39705931306B1BB9000AC097 /* FirebaseAnalyticsCore */ = {
+		39705931306B1BB9000AC097 = {
 			isa = XCSwiftPackageProductDependency;
-			package = 3970592E306B1BB9000AC097 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			package = 3970592E306B1BB9000AC097;
 			productName = FirebaseAnalyticsCore;
 		};
-		39705933306B1BB9000AC097 /* FirebaseAppCheck */ = {
+		39705933306B1BB9000AC097 = {
 			isa = XCSwiftPackageProductDependency;
-			package = 3970592E306B1BB9000AC097 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			package = 3970592E306B1BB9000AC097;
 			productName = FirebaseAppCheck;
 		};
-		39705935306B1BB9000AC097 /* FirebaseAuth */ = {
+		39705935306B1BB9000AC097 = {
 			isa = XCSwiftPackageProductDependency;
-			package = 3970592E306B1BB9000AC097 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			package = 3970592E306B1BB9000AC097;
 			productName = FirebaseAuth;
 		};
-		39705937306B1BB9000AC097 /* FirebaseCore */ = {
+		39705937306B1BB9000AC097 = {
 			isa = XCSwiftPackageProductDependency;
-			package = 3970592E306B1BB9000AC097 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			package = 3970592E306B1BB9000AC097;
 			productName = FirebaseCore;
 		};
-		39705939306B1BB9000AC097 /* FirebaseCrashlytics */ = {
+		39705939306B1BB9000AC097 = {
 			isa = XCSwiftPackageProductDependency;
-			package = 3970592E306B1BB9000AC097 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			package = 3970592E306B1BB9000AC097;
 			productName = FirebaseCrashlytics;
 		};
-		3970593B306B1BB9000AC097 /* FirebaseFirestore */ = {
+		3970593B306B1BB9000AC097 = {
 			isa = XCSwiftPackageProductDependency;
-			package = 3970592E306B1BB9000AC097 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			package = 3970592E306B1BB9000AC097;
 			productName = FirebaseFirestore;
 		};
-		3970593D306B1BB9000AC097 /* FirebaseFunctions */ = {
+		3970593D306B1BB9000AC097 = {
 			isa = XCSwiftPackageProductDependency;
-			package = 3970592E306B1BB9000AC097 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			package = 3970592E306B1BB9000AC097;
 			productName = FirebaseFunctions;
 		};
-		3970593F306B1BB9000AC097 /* FirebasePerformance */ = {
+		3970593F306B1BB9000AC097 = {
 			isa = XCSwiftPackageProductDependency;
-			package = 3970592E306B1BB9000AC097 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			package = 3970592E306B1BB9000AC097;
 			productName = FirebasePerformance;
 		};
-		39705942306B1C23000AC097 /* GoogleSignIn */ = {
+		39705942306B1C23000AC097 = {
 			isa = XCSwiftPackageProductDependency;
-			package = 39705941306B1C23000AC097 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */;
+			package = 39705941306B1C23000AC097;
 			productName = GoogleSignIn;
+		};
+		E9280CE3712DE7E0656964E3 = {
+			isa = XCSwiftPackageProductDependency;
+			productName = KotlinMultiplatformLinkedPackage;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
-	rootObject = 3981D5EF302932D3008BD321 /* Project object */;
+	rootObject = 3981D5EF302932D3008BD321;
 }

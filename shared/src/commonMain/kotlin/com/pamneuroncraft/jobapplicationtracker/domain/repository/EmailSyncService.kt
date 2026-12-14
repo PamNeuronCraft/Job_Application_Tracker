@@ -7,10 +7,15 @@ interface EmailSyncService {
     /**
      * Checks if the app has permission to sync from the specified provider.
      */
-    fun hasPermission(provider: EmailProvider): Boolean
+    suspend fun hasPermission(provider: EmailProvider): Boolean
 
     /**
-     * Fetches new emails since the last sync timestamp.
+     * Fetches new emails since the last sync timestamp, optionally scoped with active
+     * tracked company names to catch casual recruiter/booking/calendar emails.
      */
-    suspend fun fetchNewEmails(provider: EmailProvider, sinceTimestamp: Long): Result<List<EmailMessage>>
+    suspend fun fetchNewEmails(
+        provider: EmailProvider,
+        sinceTimestamp: Long,
+        activeCompanyNames: List<String> = emptyList()
+    ): Result<List<EmailMessage>>
 }
