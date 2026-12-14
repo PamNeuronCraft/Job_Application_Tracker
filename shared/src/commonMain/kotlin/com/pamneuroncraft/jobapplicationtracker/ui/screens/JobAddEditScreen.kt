@@ -1,6 +1,5 @@
 package com.pamneuroncraft.jobapplicationtracker.ui.screens
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -319,7 +318,7 @@ fun JobAddEditScreen(
                 HorizontalDivider()
 
                 ListItem(
-                    headlineContent = { Text(stringResource(Res.string.interview_date)) },
+                    onClick = { showDatePicker = true },
                     supportingContent = {
                         Text(
                             text = interviewDate?.let {
@@ -327,12 +326,13 @@ fun JobAddEditScreen(
                             } ?: stringResource(Res.string.no_date_set)
                         )
                     },
-                    leadingContent = { Icon(Icons.Default.CalendarMonth, contentDescription = null) },
-                    modifier = Modifier.clickable { showDatePicker = true }
-                )
+                    leadingContent = { Icon(Icons.Default.CalendarMonth, contentDescription = null) }
+                ) {
+                    Text(stringResource(Res.string.interview_date))
+                }
 
                 ListItem(
-                    headlineContent = { Text(stringResource(Res.string.interview_time)) },
+                    onClick = { showTimePicker = true },
                     supportingContent = {
                         Text(
                             text = interviewDate?.let {
@@ -340,12 +340,12 @@ fun JobAddEditScreen(
                             } ?: stringResource(Res.string.no_time_set)
                         )
                     },
-                    leadingContent = { Icon(Icons.Default.Schedule, contentDescription = null) },
-                    modifier = Modifier.clickable { showTimePicker = true }
-                )
+                    leadingContent = { Icon(Icons.Default.Schedule, contentDescription = null) }
+                ) {
+                    Text(stringResource(Res.string.interview_time))
+                }
 
                 ListItem(
-                    headlineContent = { Text(stringResource(Res.string.label_reminder)) },
                     supportingContent = {
                         Text(
                             text =
@@ -391,7 +391,9 @@ fun JobAddEditScreen(
                             }
                         }
                     }
-                )
+                ) {
+                    Text(stringResource(Res.string.label_reminder))
+                }
             }
         }
     }

@@ -179,7 +179,7 @@ class AndroidSocialAuthManager :
 
                 continuation.invokeOnCancellation {
                     try {
-                        launcher?.unregister()
+                        launcher.unregister()
                     } catch (_: Exception) {}
                 }
 
